@@ -17,8 +17,8 @@ commands:
     usage: /<command>
     permission: ccp.check
   infochunk:
-    description: Get a list of your claimed chunk groups
-    usage: /<command>
+    description: Get a paginated list of your claimed chunk groups
+    usage: /<command> [page]
     permission: ccp.info
   visualizechunk:
     description: Visualize your claim borders (by name or all)
@@ -30,7 +30,7 @@ commands:
     permission: ccp.expand
   claimtrade:
     description: Buy, sell, or trade claims with other players
-    usage: /<command> [buy|sell|cancel|list]
+    usage: /<command> [buy|sell|cancel|list|claim|help]
     aliases: [chunktrade]
     permission: ccp.trade
   chunklang:
@@ -46,9 +46,8 @@ commands:
     usage: /<command> <name>
     permission: ccp.teleport
   chunkadmin:
-    description: Open the admin settings GUI
-    usage: /<command>
-    permission: chunkclaim.admin
+    description: Open the admin settings GUI or run admin subcommands
+    usage: /<command> [reload|unclaim|unclaimplayer|setlimit|removelimit|resetflag]
 permissions:
   ccp.claim:
     description: Allows claiming chunks

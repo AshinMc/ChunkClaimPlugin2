@@ -33,7 +33,13 @@ public class ChunkAdminCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("chunkclaim.admin")) {
+        boolean isAdmin = sender.hasPermission("chunkclaim.admin");
+        boolean canAdminUnclaim = isAdmin || sender.hasPermission("ccp.admin.unclaim");
+        String requestedSub = args.length > 0 ? args[0].toLowerCase() : "";
+        boolean isUnclaimSub = requestedSub.equals("unclaim") || requestedSub.equals("removechunk")
+                || requestedSub.equals("unclaimplayer") || requestedSub.equals("removeclaim");
+
+        if (!isAdmin && !(canAdminUnclaim && isUnclaimSub)) {
             if (sender instanceof Player) {
                 sender.sendMessage(messages.getFor(((Player) sender).getUniqueId(), "admin-no-permission"));
             } else {
@@ -231,12 +237,16 @@ public class ChunkAdminCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission("chunkclaim.admin")) {
+        boolean isAdmin = sender.hasPermission("chunkclaim.admin");
+        boolean canAdminUnclaim = isAdmin || sender.hasPermission("ccp.admin.unclaim");
+        if (!canAdminUnclaim) {
             return Collections.emptyList();
         }
 
         if (args.length == 1) {
-            List<String> subs = List.of("reload", "unclaim", "unclaimplayer", "setlimit", "removelimit", "resetflag", "removeflag", "setflag");
+            List<String> subs = isAdmin
+                    ? List.of("reload", "unclaim", "unclaimplayer", "setlimit", "removelimit", "resetflag", "removeflag", "setflag")
+                    : List.of("unclaim", "unclaimplayer");
             List<String> result = new ArrayList<>();
             for (String s : subs) {
                 if (s.startsWith(args[0].toLowerCase())) result.add(s);
@@ -246,7 +256,7 @@ public class ChunkAdminCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
-            if (sub.equals("unclaimplayer") || sub.equals("setlimit") || sub.equals("removelimit")) {
+            if (sub.equals("unclaimplayer") || (isAdmin && (sub.equals("setlimit") || sub.equals("removelimit")))) {
                 List<String> names = new ArrayList<>();
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     if (p.getName().toLowerCase().startsWith(args[1].toLowerCase())) {
@@ -254,7 +264,7 @@ public class ChunkAdminCommand implements CommandExecutor, TabCompleter {
                     }
                 }
                 return names;
-            } else if (sub.equals("resetflag") || sub.equals("removeflag") || sub.equals("setflag")) {
+            } else if (isAdmin && (sub.equals("resetflag") || sub.equals("removeflag") || sub.equals("setflag"))) {
                 List<String> flags = new ArrayList<>();
                 for (String f : ChunkManager.ALL_FLAGS) {
                     if (f.toLowerCase().startsWith(args[1].toLowerCase())) {

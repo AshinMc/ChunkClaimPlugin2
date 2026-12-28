@@ -142,7 +142,8 @@ public class MessageManager {
         playerData.set("locales." + uuid.toString(), locale);
         try {
             playerData.save(playerDataFile);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            plugin.getLogger().warning("Could not save playerdata.yml: " + e.getMessage());
         }
     }
 
@@ -170,7 +171,8 @@ public class MessageManager {
         }
         try {
             playerData.save(playerDataFile);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            plugin.getLogger().warning("Could not save playerdata.yml: " + e.getMessage());
         }
     }
 

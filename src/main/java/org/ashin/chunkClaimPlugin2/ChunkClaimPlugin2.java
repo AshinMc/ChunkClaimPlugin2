@@ -113,13 +113,17 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
     }
 
     private void registerCommands() {
+        ClaimNameTabCompleter claimNameCompleter = new ClaimNameTabCompleter(chunkManager);
         getCommand("claimchunk").setExecutor(new ClaimChunkCommand(this, chunkManager, messageManager, economyManager));
         getCommand("unclaimchunk").setExecutor(new UnclaimChunkCommand(this, chunkManager, messageManager, economyManager));
+        getCommand("unclaimchunk").setTabCompleter(claimNameCompleter);
         getCommand("checkchunk").setExecutor(new CheckChunkCommand(chunkManager, messageManager));
         getCommand("infochunk").setExecutor(new InfoChunkCommand(chunkManager, messageManager));
         this.visualizeChunkCommand = new VisualizeChunkCommand(this, chunkManager, messageManager);
         getCommand("visualizechunk").setExecutor(visualizeChunkCommand);
+        getCommand("visualizechunk").setTabCompleter(claimNameCompleter);
         getCommand("chunkexpand").setExecutor(new ChunkExpandCommand(this, chunkManager, messageManager, economyManager));
+        getCommand("chunkexpand").setTabCompleter(claimNameCompleter);
 
         // Marketplace command
         ClaimTradeCommand tradeCmd = new ClaimTradeCommand(this, chunkManager, messageManager, economyManager);
@@ -142,6 +146,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         }
         if (getCommand("chunktp") != null) {
             getCommand("chunktp").setExecutor(new ChunkTeleportCommand(chunkManager, messageManager));
+            getCommand("chunktp").setTabCompleter(claimNameCompleter);
         }
         if (getCommand("chunkadmin") != null) {
             ChunkAdminCommand adminCmd = new ChunkAdminCommand(this, chunkManager, messageManager);

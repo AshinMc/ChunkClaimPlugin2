@@ -311,6 +311,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/managers/MessageManager.java`
 - **Issue:** Senders with `ccp.admin.unclaim` cannot run `/chunkadmin unclaim`/`unclaimplayer` without full `chunkclaim.admin`; `/unclaimchunk`, `/chunkexpand`, `/chunktp`, and `/visualizechunk` lack claim-name tab completion; `plugin.yml` usages are outdated; and `MessageManager` silently swallows `IOException` on `playerdata.yml` saves.
 - **Task:** Allow `ccp.admin.unclaim` on unclaim subcommands, add `ClaimNameTabCompleter`, update `plugin.yml` usages, and log warnings when `playerdata.yml` fails to save.
+- **Status:** ✅ **FIXED** — Allowed `ccp.admin.unclaim` on `/chunkadmin unclaim`/`unclaimplayer` (with tab completion), removed hard command-level `chunkclaim.admin` block from `plugin.yml`, added `ClaimNameTabCompleter` for `/unclaimchunk`, `/chunkexpand`, `/chunktp`, and `/visualizechunk`, updated `plugin.yml` usages, and logged warnings on `playerdata.yml` save failures in `MessageManager`.
 
 ---
 
