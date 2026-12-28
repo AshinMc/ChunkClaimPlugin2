@@ -272,9 +272,14 @@ public class ChunkProtectionListener implements Listener {
         if (isHostileMob(event.getEntity())) return; // Allow defending players from monsters
 
         Player player = resolveAttacker(event.getDamager());
-        if (player == null) return;
-
         Chunk chunk = event.getEntity().getLocation().getChunk();
+        if (player == null) {
+            if (event.getEntity() instanceof ArmorStand && chunkManager.isChunkClaimed(chunk)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
         if (canModifyChunk(player, chunk)) return;
 
         if (event.getEntity() instanceof ArmorStand) {
@@ -954,15 +959,20 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
-     * Blocks indirect explosion damage from End Crystals, Respawn Anchors, Beds, and player-less TNT
-     * to players (when PvP protection is active) and non-hostile entities (when mob-protection is active).
+     * Blocks indirect explosion damage from End Crystals, Respawn Anchors, Beds, TNT,
+     * TNT Minecarts, Creepers, Withers, and Fireballs to players (when PvP protection is active)
+     * and non-hostile entities / armor stands (when mob-protection, explosions, or mob-griefing is active).
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onIndirectExplosionDamage(EntityDamageEvent event) {
-        boolean isBlockExplosion = event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION;
+        EntityDamageEvent.DamageCause cause = event.getCause();
+        boolean isExplosion = cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
+                || cause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION;
         boolean isCrystalOrTnt = event instanceof EntityDamageByEntityEvent ebe
-                && (ebe.getDamager() instanceof EnderCrystal || ebe.getDamager() instanceof org.bukkit.entity.TNTPrimed);
-        if (!isBlockExplosion && !isCrystalOrTnt) {
+                && (ebe.getDamager() instanceof EnderCrystal
+                || ebe.getDamager() instanceof org.bukkit.entity.TNTPrimed
+                || ebe.getDamager() instanceof org.bukkit.entity.minecart.ExplosiveMinecart);
+        if (!isExplosion && !isCrystalOrTnt) {
             return;
         }
 
@@ -976,9 +986,16 @@ public class ChunkProtectionListener implements Listener {
             if (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_PVP)) {
                 event.setCancelled(true);
             }
+        } else if (victim instanceof ArmorStand) {
+            if (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS)
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_GRIEFING)
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_PROTECTION)) {
+                event.setCancelled(true);
+            }
         } else if (!isHostileMob(victim)) {
             if (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_PROTECTION)
-                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS)) {
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS)
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_GRIEFING)) {
                 event.setCancelled(true);
             }
         }

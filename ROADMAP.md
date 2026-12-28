@@ -73,6 +73,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 246–270, 833–857)
 - **Issue:** `onEntityDamageByEntity` exits early when `resolveAttacker()` is `null`, and `onIndirectExplosionDamage` only checks `BLOCK_EXPLOSION`, `EnderCrystal`, and `TNTPrimed`. Lured **Creepers** or **ExplosiveMinecarts (TNT Minecarts)** pushed into claims kill claimed animals, villagers, and `ArmorStand`s.
 - **Task:** Extend `onIndirectExplosionDamage` (or `onEntityDamageByEntity`) to cover `ExplosiveMinecart` and `Creeper`/mob explosion damage to non-hostile entities and `ArmorStand`s when `mob-protection` or `explosions`/`mob-griefing` is active.
+- **Status:** ✅ **FIXED** — Extended `onIndirectExplosionDamage` to cover `DamageCause.ENTITY_EXPLOSION` and `ExplosiveMinecart`, and protected `ArmorStand`s unconditionally from non-player entity hits (e.g., mob projectiles) in `onEntityDamageByEntity`.
 
 ### 10. Projectile Griefing on Blocks (`EntityChangeBlockEvent` & `ProjectileHitEvent` / `TNTPrimeEvent`)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 597–605)
