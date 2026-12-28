@@ -83,14 +83,14 @@ public class ChunkManager {
             boolean val;
             if (FLAG_PVP.equals(flag)) {
                 if (cfg.contains("claim-flags.block-pvp")) {
-                    val = cfg.getBoolean("claim-flags.block-pvp");
+                    val = readFlagBoolean(cfg, "claim-flags.block-pvp", DEFAULT_FLAGS.getOrDefault(flag, true));
                 } else if (cfg.contains("claim-flags.pvp")) {
-                    val = cfg.getBoolean("claim-flags.pvp");
+                    val = readFlagBoolean(cfg, "claim-flags.pvp", DEFAULT_FLAGS.getOrDefault(flag, true));
                 } else {
                     val = DEFAULT_FLAGS.getOrDefault(flag, true);
                 }
             } else if (cfg.contains("claim-flags." + flag)) {
-                val = cfg.getBoolean("claim-flags." + flag);
+                val = readFlagBoolean(cfg, "claim-flags." + flag, DEFAULT_FLAGS.getOrDefault(flag, false));
             } else {
                 val = DEFAULT_FLAGS.getOrDefault(flag, false);
             }
@@ -101,6 +101,17 @@ public class ChunkManager {
                 disabledWorldsCache.add(worldName.trim().toLowerCase());
             }
         }
+    }
+
+    private boolean readFlagBoolean(FileConfiguration cfg, String path, boolean fallback) {
+        Object raw = cfg.get(path);
+        if (raw instanceof Boolean b) return b;
+        if (raw instanceof String s) {
+            String trimmed = s.trim().toLowerCase();
+            if (trimmed.equals("true") || trimmed.startsWith("true#")) return true;
+            if (trimmed.equals("false") || trimmed.startsWith("false#")) return false;
+        }
+        return fallback;
     }
 
     public static final int MAX_CLAIM_NAME_LENGTH = 24;

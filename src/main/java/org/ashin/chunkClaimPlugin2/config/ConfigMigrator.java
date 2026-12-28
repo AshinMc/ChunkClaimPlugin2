@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  */
 public final class ConfigMigrator {
 
-    public static final int CURRENT_CONFIG_VERSION = 2;
+    public static final int CURRENT_CONFIG_VERSION = 3;
 
     private ConfigMigrator() {}
 
@@ -84,7 +84,17 @@ public final class ConfigMigrator {
         copySectionIfPresent(existing, preservedValues, "event-commands");
         copySectionIfPresent(existing, preservedValues, "messages");
 
-        // 3. Intelligent migration for deprecated keys
+        // 3. Intelligent migration for deprecated keys and malformed inline comments
+        for (Map.Entry<String, Object> entry : new ArrayList<>(preservedValues.entrySet())) {
+            if (entry.getKey().startsWith("claim-flags.") && entry.getValue() instanceof String s) {
+                String trimmed = s.trim().toLowerCase();
+                if (trimmed.startsWith("true#") || trimmed.equals("true")) {
+                    preservedValues.put(entry.getKey(), true);
+                } else if (trimmed.startsWith("false#") || trimmed.equals("false")) {
+                    preservedValues.put(entry.getKey(), false);
+                }
+            }
+        }
         if (preservedValues.containsKey("claim-flags.pvp") && !preservedValues.containsKey("claim-flags.block-pvp")) {
             preservedValues.put("claim-flags.block-pvp", preservedValues.remove("claim-flags.pvp"));
         } else {

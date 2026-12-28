@@ -235,6 +235,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java`
 - **Issue:** `interact-stonecutter: true# Lock workbenches, anvils, and utility blocks` lacks whitespace before `#`, causing SnakeYAML to parse it as a string `"true# ..."` and `getBoolean(...)` to return `false` by default (leaving crafting tables, anvils, and stonecutters unprotected).
 - **Task:** Add a space before `#` in `config.yml`, bump `config-version` to `3`, normalize `"true#..."` strings during migration, and handle them defensively in `ChunkManager.reloadConfigCache()`.
+- **Status:** ✅ **FIXED** — Fixed `interact-stonecutter: true # ...` whitespace in `config.yml`, bumped `config-version` to `3` in `config.yml` and `ConfigMigrator`, normalized malformed `"true#..."`/`"false#..."` flag strings on migration, and added `ChunkManager.readFlagBoolean(...)` defensive parsing.
 
 ### 34. Case-Insensitive Claim Name Split Bug in `/chunkexpand` & Commands
 - **Files:**

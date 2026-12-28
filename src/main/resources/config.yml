@@ -2,7 +2,7 @@
 #                      CHUNKCLAIMPLUGIN2 CONFIGURATION
 # ==============================================================================
 # Specification version - do not modify
-config-version: 2
+config-version: 3
 
 # ==============================================================================
 #  1. GENERAL & CLAIMING RULES
@@ -76,7 +76,7 @@ claim-flags:
   # --- Visitor Block & Container Interactions ---
   interact-chest: true      # Lock chests, barrels, and shulker boxes to trusted players
   interact-furnace: true    # Lock furnaces, blast furnaces, and smokers
-  interact-stonecutter: true# Lock workbenches, anvils, and utility blocks
+  interact-stonecutter: true # Lock workbenches, anvils, and utility blocks
   interact-door: true       # Lock wooden/iron doors, trapdoors, and fence gates
   interact-redstone: true   # Lock buttons, levers, repeaters, and comparators
   interact-villagers: true  # Lock villager and wandering trader trading to trusted players
