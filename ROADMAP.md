@@ -81,6 +81,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. `onEntityChangeBlock` returns immediately for `Player` (allowing burning players to melt `POWDER_SNOW`), and treats player-shot `Projectile`s under `FLAG_MOB_GRIEFING` instead of `canModifyChunk(shooter, chunk)` — allowing arrows/tridents/wind charges to break Chorus Flowers, Pointed Dripstone, and Decorated Pots when `mob-griefing` is disabled.
   2. `ProjectileHitEvent` and `TNTPrimeEvent` are not registered, allowing untrusted visitors to shoot Bells, Target blocks, Buttons, or ignite TNT/Campfires with Flame bows.
 - **Task:** Resolve projectile shooters in `onEntityChangeBlock` via `canModifyChunk`, protect `POWDER_SNOW` from untrusted burning players, and register `ProjectileHitEvent` / `TNTPrimeEvent`.
+- **Status:** ✅ **FIXED** — Updated `onEntityChangeBlock` to check `canModifyChunk` for players and player-shot projectiles, added `onProjectileHit(ProjectileHitEvent)` for sensitive blocks (`TNT`, `BELL`, `TARGET`, `CHORUS_FLOWER`, `DECORATED_POT`, campfires, candles, buttons), and added `onTNTPrime(TNTPrimeEvent)`.
 
 ### 11. Lectern Book Theft (`PlayerTakeLecternBookEvent` Missing)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 216–218)

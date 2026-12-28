@@ -698,14 +698,92 @@ public class ChunkProtectionListener implements Listener {
 
     /**
      * Prevents mobs from changing blocks in claimed chunks when mob-griefing flag is enabled.
-     * Covers: enderman pickup/place, silverfish, ravager, zombie door breaking, wither skulls.
+     * Covers: enderman pickup/place, silverfish, ravager, zombie door breaking, wither skulls,
+     * as well as untrusted players (e.g. burning player melting powder snow) and player-shot projectiles.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event) {
-        if (event.getEntity() instanceof Player) return;
         Chunk chunk = event.getBlock().getChunk();
-        // Only block if chunk is claimed AND flag is enabled
+        if (event.getEntity() instanceof Player player) {
+            if (!canModifyChunk(player, chunk)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        if (event.getEntity() instanceof org.bukkit.entity.Projectile proj
+                && proj.getShooter() instanceof Player shooter) {
+            if (!canModifyChunk(shooter, chunk)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        // Only block non-player entities if chunk is claimed AND flag is enabled
         if (chunkManager.isChunkClaimed(chunk) && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_GRIEFING)) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Prevents untrusted players from using projectiles (arrows, tridents, snowballs, wind charges)
+     * to trigger or break sensitive blocks (TNT, bells, target blocks, chorus flowers, pots, candles, buttons).
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onProjectileHit(org.bukkit.event.entity.ProjectileHitEvent event) {
+        org.bukkit.block.Block hitBlock = event.getHitBlock();
+        if (hitBlock == null) return;
+        if (!(event.getEntity().getShooter() instanceof Player shooter)) return;
+
+        Chunk chunk = hitBlock.getChunk();
+        if (!chunkManager.isChunkClaimed(chunk) || canModifyChunk(shooter, chunk)) return;
+
+        String name = hitBlock.getType().name();
+        boolean isSensitive = name.equals("TNT")
+                || name.equals("BELL")
+                || name.equals("TARGET")
+                || name.equals("CHORUS_FLOWER")
+                || name.equals("DECORATED_POT")
+                || name.equals("CAMPFIRE")
+                || name.equals("SOUL_CAMPFIRE")
+                || name.equals("CANDLE")
+                || name.endsWith("_CANDLE")
+                || name.endsWith("_BUTTON");
+        if (isSensitive) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Prevents untrusted players, cross-border redstone, fire, or explosions from priming TNT in claims.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTNTPrime(org.bukkit.event.block.TNTPrimeEvent event) {
+        Chunk chunk = event.getBlock().getChunk();
+        if (!chunkManager.isChunkClaimed(chunk)) return;
+
+        Entity primingEntity = event.getPrimingEntity();
+        if (primingEntity != null) {
+            Player attacker = resolveAttacker(primingEntity);
+            if (attacker != null) {
+                checkModifyOrCancel(attacker, chunk, event, "deny-interact");
+                return;
+            }
+        }
+
+        org.bukkit.block.Block primingBlock = event.getPrimingBlock();
+        if (primingBlock != null) {
+            UUID targetOwner = chunkManager.getChunkOwner(chunk);
+            UUID sourceOwner = chunkManager.getChunkOwner(primingBlock.getChunk());
+            if (targetOwner != null && !targetOwner.equals(sourceOwner)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+
+        org.bukkit.event.block.TNTPrimeEvent.PrimeCause cause = event.getCause();
+        if ((cause == org.bukkit.event.block.TNTPrimeEvent.PrimeCause.EXPLOSION
+                && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS))
+                || (cause == org.bukkit.event.block.TNTPrimeEvent.PrimeCause.FIRE
+                && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_FIRE_SPREAD))) {
             event.setCancelled(true);
         }
     }
