@@ -1034,7 +1034,10 @@ public class ChunkProtectionListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                for (java.util.Map.Entry<String, UUID> entry : chunkManager.getClaimedChunks().entrySet()) {
+                if (!chunkManager.hasAnyMobEntryFlagEnabled()) {
+                    return;
+                }
+                for (java.util.Map.Entry<String, UUID> entry : chunkManager.getClaimedChunksView().entrySet()) {
                     String key = entry.getKey();
                     UUID owner = entry.getValue();
                     String claimName = chunkManager.getChunkClaimName(key);
@@ -1120,7 +1123,16 @@ public class ChunkProtectionListener implements Listener {
             newZ = maxZ + 0.5;
         }
 
-        Location dest = new Location(loc.getWorld(), newX, loc.getY(), newZ, loc.getYaw(), loc.getPitch());
+        World world = loc.getWorld();
+        if (world == null) return;
+        int destChunkX = ((int) Math.floor(newX)) >> 4;
+        int destChunkZ = ((int) Math.floor(newZ)) >> 4;
+        if (!world.isChunkLoaded(destChunkX, destChunkZ)) {
+            return;
+        }
+
+        double safeY = findSafePushY(world, (int) Math.floor(newX), loc.getBlockY(), (int) Math.floor(newZ));
+        Location dest = new Location(world, newX, safeY, newZ, loc.getYaw(), loc.getPitch());
 
         // If the destination chunk is also protected, only remove non-protected mobs
         if (chunkManager.isChunkFlagEnabled(dest.getChunk(), ChunkManager.FLAG_MOB_ENTRY)) {
@@ -1131,6 +1143,32 @@ public class ChunkProtectionListener implements Listener {
         }
 
         entity.teleport(dest);
+    }
+
+    private double findSafePushY(World world, int x, int baseY, int z) {
+        int minY = world.getMinHeight() + 1;
+        int maxY = world.getMaxHeight() - 2;
+        int clampedBase = Math.max(minY, Math.min(maxY, baseY));
+        // Try baseY, then slightly above, then slightly below so mobs don't suffocate inside walls
+        int[] offsets = {0, 1, 2, 3, -1, -2};
+        for (int off : offsets) {
+            int y = clampedBase + off;
+            if (y < minY || y > maxY) continue;
+            if (!world.getBlockAt(x, y, z).getType().isSolid()
+                    && !world.getBlockAt(x, y + 1, z).getType().isSolid()
+                    && world.getBlockAt(x, y - 1, z).getType().isSolid()) {
+                return y;
+            }
+        }
+        for (int off : offsets) {
+            int y = clampedBase + off;
+            if (y < minY || y > maxY) continue;
+            if (!world.getBlockAt(x, y, z).getType().isSolid()
+                    && !world.getBlockAt(x, y + 1, z).getType().isSolid()) {
+                return y;
+            }
+        }
+        return baseY;
     }
 
     // ── PvP prevention (flag-gated) ──

@@ -124,6 +124,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   2. `pushOutOfChunk()` calls `dest.getChunk()` without checking `isChunkLoaded`, forcing synchronous chunk loads along borders.
   3. `dest` reuses the mob's current `Y` coordinate without checking for solid blocks, teleporting mobs into walls/cliffs.
 - **Task:** Iterate `chunkOwners` directly (or maintain a set of `mob-entry`-enabled chunk keys), guard `dest` chunk loading, and find a safe non-solid `Y` at `(newX, newZ)`.
+- **Status:** ✅ **FIXED** — Added zero-copy `ChunkManager.getClaimedChunksView()` and `hasAnyMobEntryFlagEnabled()` fast-path check, guarded destination chunk loading with `isChunkLoaded(...)` before `dest.getChunk()`, and added `findSafePushY(...)` in `ChunkProtectionListener` so pushed mobs don't suffocate in walls.
 
 ### 17. `O(N)` Full-Map Scans on Every `%ccp_claimed_chunks%` Placeholder Request
 - **Files:**

@@ -788,6 +788,28 @@ public class ChunkManager {
     }
 
     /**
+     * Returns a zero-copy unmodifiable view of the concurrent chunkOwners map.
+     */
+    public Map<String, UUID> getClaimedChunksView() {
+        return Collections.unmodifiableMap(chunkOwners);
+    }
+
+    /**
+     * Fast-path check indicating whether any claim could have mob-entry enabled.
+     */
+    public boolean hasAnyMobEntryFlagEnabled() {
+        if (getDefaultFlag(FLAG_MOB_ENTRY)) {
+            return !chunkOwners.isEmpty();
+        }
+        for (Map<String, Boolean> flags : claimFlags.values()) {
+            if (Boolean.TRUE.equals(flags.get(FLAG_MOB_ENTRY))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Thread-safe total count of claimed chunks without copying the map.
      */
     public int getTotalClaimedChunkCount() {
