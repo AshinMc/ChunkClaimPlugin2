@@ -147,6 +147,18 @@ public class ChunkProtectionListener implements Listener {
         }
     }
 
+    /**
+     * Prevents dry sponges placed outside a claim from absorbing water inside a claimed chunk.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onSpongeAbsorb(org.bukkit.event.block.SpongeAbsorbEvent event) {
+        UUID spongeOwner = chunkManager.getChunkOwner(event.getBlock().getChunk());
+        event.getBlocks().removeIf(state -> {
+            UUID targetOwner = chunkManager.getChunkOwner(state.getChunk());
+            return targetOwner != null && !targetOwner.equals(spongeOwner);
+        });
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockFromTo(BlockFromToEvent event) {
         org.bukkit.block.Block from = event.getBlock();

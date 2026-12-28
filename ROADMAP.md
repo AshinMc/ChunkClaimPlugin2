@@ -105,6 +105,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
 - **Issue:** Placing a dry sponge in the wilderness adjacent to a claim drains water blocks up to 7 blocks inside the protected claim.
 - **Task:** Register `SpongeAbsorbEvent` and filter `event.getBlocks()` to remove blocks inside claimed chunks that do not share the sponge block's owner.
+- **Status:** ✅ **FIXED** — Registered `onSpongeAbsorb(SpongeAbsorbEvent)` in `ChunkProtectionListener` stripping absorbed blocks inside claims owned by another player.
 
 ### 15. Sticky Piston + Slime Block Retraction Into Claims (`shouldCancelPiston`)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 121–148)
