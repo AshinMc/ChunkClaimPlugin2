@@ -10,6 +10,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java` (lines 362–378)
 - **Issue:** Deleting a claim group through the `/chunksettings` GUI (`DELETE_CONFIRM`) calls `chunkManager.unclaimByName(...)` and saves data, but never calculates or deposits the unclaim refund (`economyManager.getUnclaimRefundForTracked(...)`), never checks `messages.isMessageEnabled("unclaim-success")`, and never dispatches `event-commands.unclaim-success`.
 - **Task:** Mirror `UnclaimChunkCommand`'s tracked-cost refund calculation, message toggle check, and console `event-commands.unclaim-success` execution inside `SettingsGUIListener`.
+- **Status:** ✅ **FIXED** — Updated `SettingsGUIListener` (`DELETE_CONFIRM`) to snapshot tracked paid costs and chunk count before unclaiming, honor `message-toggles.unclaim-success`, issue tracked-cost refunds, and dispatch `event-commands.unclaim-success` (with leading `/` stripped).
 
 ### 2. GUI Ownership Transfer Bypasses Target Player's Max Claim Limit
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java` (lines 389–410)

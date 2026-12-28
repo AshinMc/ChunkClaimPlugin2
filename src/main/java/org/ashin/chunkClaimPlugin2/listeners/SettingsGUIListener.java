@@ -364,12 +364,32 @@ public class SettingsGUIListener implements Listener {
                 // Parse claim name from center info item (slot 13)
                 ItemStack info = top.getItem(13);
                 if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
+                    String claimName = chunkManager.resolveCanonicalClaimName(
+                            player.getUniqueId(), ChatColor.stripColor(info.getItemMeta().getDisplayName()));
+                    int countBefore = chunkManager.getPlayerChunkCount(player.getUniqueId());
+                    java.util.List<Double> trackedCosts = chunkManager.getGroupTrackedPaidCosts(player.getUniqueId(), claimName);
                     int count = chunkManager.unclaimByName(player.getUniqueId(), claimName);
                     if (count > 0) {
                         chunkManager.saveData();
-                        player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-unclaim-name-success",
-                                "name", claimName, "count", String.valueOf(count)));
+                        if (messages.isMessageEnabled("unclaim-success")) {
+                            player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-unclaim-name-success",
+                                    "name", claimName, "count", String.valueOf(count)));
+                        }
+                        if (economyManager != null) {
+                            double refund = economyManager.getUnclaimRefundForTracked(trackedCosts, countBefore);
+                            if (refund > 0.0) {
+                                economyManager.getProvider().deposit(player, refund);
+                                String formatted = economyManager.getProvider().format(refund);
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "unclaim-refund-notice",
+                                        "amount", formatted, "count", String.valueOf(count)));
+                            }
+                        }
+                        java.util.List<String> cmds = plugin.getConfig().getStringList("event-commands.unclaim-success");
+                        for (String cmd : cmds) {
+                            String stripped = cmd.startsWith("/") ? cmd.substring(1) : cmd;
+                            org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(),
+                                    stripped.replace("%player%", player.getName()).replace("%claim%", claimName));
+                        }
                     } else {
                         player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-unclaim-fail"));
                     }
