@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Manages chunk claims with named claim groups.
@@ -57,6 +58,12 @@ public class ChunkManager {
     // Cached config settings for zero-overhead hot-path lookups
     private final Map<String, Boolean> defaultFlagCache = new ConcurrentHashMap<>();
     private final Set<String> disabledWorldsCache = ConcurrentHashMap.newKeySet();
+
+    // O(1) maintained indexes for fast placeholder and limit checks
+    private final Map<UUID, AtomicInteger> playerChunkCounts = new ConcurrentHashMap<>();
+    private final Map<String, AtomicInteger> worldChunkCounts = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<String, AtomicInteger>> playerWorldChunkCounts = new ConcurrentHashMap<>();
+    private final Map<UUID, String> knownOwnerNames = new ConcurrentHashMap<>();
 
     public ChunkManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -195,6 +202,8 @@ public class ChunkManager {
         String key = getChunkKey(chunk);
         chunkOwners.put(key, player.getUniqueId());
         chunkNames.put(key, name);
+        cachePlayerName(player.getUniqueId(), player.getName());
+        incrementCounts(player.getUniqueId(), chunk.getWorld().getName());
         return true;
     }
 
@@ -216,6 +225,7 @@ public class ChunkManager {
         chunkOwners.remove(key);
         chunkNames.remove(key);
         chunkPaidCosts.remove(key);
+        decrementCounts(owner, chunk.getWorld().getName());
         return true;
     }
 
@@ -230,6 +240,7 @@ public class ChunkManager {
         chunkOwners.remove(key);
         chunkNames.remove(key);
         chunkPaidCosts.remove(key);
+        decrementCounts(owner, world);
         return true;
     }
 
@@ -290,6 +301,11 @@ public class ChunkManager {
                     entry.setValue(newOwner);
                     // Traded/transferred claims carry zero server refund value to prevent refund arbitrage
                     chunkPaidCosts.put(entry.getKey(), 0.0);
+                    String worldName = extractWorldFromKey(entry.getKey());
+                    if (worldName != null) {
+                        decrementPlayerCountsOnly(oldOwner, worldName);
+                        incrementPlayerCountsOnly(newOwner, worldName);
+                    }
                     transferred++;
                 }
             }
@@ -332,6 +348,10 @@ public class ChunkManager {
             chunkOwners.remove(key);
             chunkNames.remove(key);
             chunkPaidCosts.remove(key);
+            String worldName = extractWorldFromKey(key);
+            if (worldName != null) {
+                decrementCounts(playerId, worldName);
+            }
         }
         // Clean up trust, flag, and price data for this claim group
         if (!toRemove.isEmpty()) {
@@ -376,6 +396,7 @@ public class ChunkManager {
         chunkOwners.remove(key);
         chunkNames.remove(key);
         chunkPaidCosts.remove(key);
+        decrementCounts(owner, chunk.getWorld().getName());
 
         int remaining = 0;
         for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
@@ -417,6 +438,10 @@ public class ChunkManager {
             chunkOwners.remove(key);
             chunkNames.remove(key);
             chunkPaidCosts.remove(key);
+            String worldName = extractWorldFromKey(key);
+            if (worldName != null) {
+                decrementCounts(targetOwner, worldName);
+            }
         }
         for (String group : affectedGroups) {
             String tk = trustKey(targetOwner, group);
@@ -552,14 +577,123 @@ public class ChunkManager {
     }
 
     /**
-     * Returns total number of individual chunks a player owns (across all claim groups).
+     * Returns total number of individual chunks a player owns (O(1) cached counter).
      */
     public int getPlayerChunkCount(UUID playerId) {
-        int count = 0;
-        for (UUID owner : chunkOwners.values()) {
-            if (owner.equals(playerId)) count++;
+        if (playerId == null) return 0;
+        AtomicInteger counter = playerChunkCounts.get(playerId);
+        return counter != null ? Math.max(0, counter.get()) : 0;
+    }
+
+    /**
+     * Returns total claimed chunks in the given world (case-insensitive, O(1) cached counter).
+     */
+    public int getWorldClaimCount(String worldName) {
+        if (worldName == null || worldName.isBlank()) return 0;
+        AtomicInteger counter = worldChunkCounts.get(worldName.toLowerCase());
+        return counter != null ? Math.max(0, counter.get()) : 0;
+    }
+
+    /**
+     * Returns how many chunks a player owns in the given world (case-insensitive, O(1) cached counter).
+     */
+    public int getPlayerWorldChunkCount(UUID playerId, String worldName) {
+        if (playerId == null || worldName == null || worldName.isBlank()) return 0;
+        Map<String, AtomicInteger> byWorld = playerWorldChunkCounts.get(playerId);
+        if (byWorld == null) return 0;
+        AtomicInteger counter = byWorld.get(worldName.toLowerCase());
+        return counter != null ? Math.max(0, counter.get()) : 0;
+    }
+
+    /**
+     * Records a player's latest known username for async-safe placeholder and greeting lookups.
+     */
+    public void cachePlayerName(UUID playerId, String name) {
+        if (playerId != null && name != null && !name.isBlank()) {
+            knownOwnerNames.put(playerId, name);
         }
-        return count;
+    }
+
+    /**
+     * Returns the cached username for a UUID, or null if not yet cached.
+     */
+    public String getCachedOwnerName(UUID playerId) {
+        if (playerId == null) return null;
+        return knownOwnerNames.get(playerId);
+    }
+
+    private String extractWorldFromKey(String key) {
+        if (key == null) return null;
+        int lastColon = key.lastIndexOf(':');
+        if (lastColon <= 0) return null;
+        int secondLastColon = key.lastIndexOf(':', lastColon - 1);
+        if (secondLastColon <= 0) return null;
+        return key.substring(0, secondLastColon);
+    }
+
+    private void incrementCounts(UUID owner, String worldName) {
+        if (owner == null || worldName == null) return;
+        String lowerWorld = worldName.toLowerCase();
+        playerChunkCounts.computeIfAbsent(owner, k -> new AtomicInteger()).incrementAndGet();
+        worldChunkCounts.computeIfAbsent(lowerWorld, k -> new AtomicInteger()).incrementAndGet();
+        playerWorldChunkCounts.computeIfAbsent(owner, k -> new ConcurrentHashMap<>())
+                .computeIfAbsent(lowerWorld, k -> new AtomicInteger()).incrementAndGet();
+    }
+
+    private void decrementCounts(UUID owner, String worldName) {
+        if (owner == null || worldName == null) return;
+        String lowerWorld = worldName.toLowerCase();
+        decrementOrRemove(playerChunkCounts, owner);
+        decrementOrRemove(worldChunkCounts, lowerWorld);
+        Map<String, AtomicInteger> byWorld = playerWorldChunkCounts.get(owner);
+        if (byWorld != null) {
+            decrementOrRemove(byWorld, lowerWorld);
+            if (byWorld.isEmpty()) {
+                playerWorldChunkCounts.remove(owner, byWorld);
+            }
+        }
+    }
+
+    private void incrementPlayerCountsOnly(UUID owner, String worldName) {
+        if (owner == null || worldName == null) return;
+        String lowerWorld = worldName.toLowerCase();
+        playerChunkCounts.computeIfAbsent(owner, k -> new AtomicInteger()).incrementAndGet();
+        playerWorldChunkCounts.computeIfAbsent(owner, k -> new ConcurrentHashMap<>())
+                .computeIfAbsent(lowerWorld, k -> new AtomicInteger()).incrementAndGet();
+    }
+
+    private void decrementPlayerCountsOnly(UUID owner, String worldName) {
+        if (owner == null || worldName == null) return;
+        String lowerWorld = worldName.toLowerCase();
+        decrementOrRemove(playerChunkCounts, owner);
+        Map<String, AtomicInteger> byWorld = playerWorldChunkCounts.get(owner);
+        if (byWorld != null) {
+            decrementOrRemove(byWorld, lowerWorld);
+            if (byWorld.isEmpty()) {
+                playerWorldChunkCounts.remove(owner, byWorld);
+            }
+        }
+    }
+
+    private <K> void decrementOrRemove(Map<K, AtomicInteger> map, K key) {
+        AtomicInteger counter = map.get(key);
+        if (counter != null && counter.decrementAndGet() <= 0) {
+            map.remove(key, counter);
+        }
+    }
+
+    private void rebuildIndexes() {
+        playerChunkCounts.clear();
+        worldChunkCounts.clear();
+        playerWorldChunkCounts.clear();
+        for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
+            String worldName = extractWorldFromKey(entry.getKey());
+            if (worldName != null) {
+                incrementCounts(entry.getValue(), worldName);
+            } else {
+                playerChunkCounts.computeIfAbsent(entry.getValue(), k -> new AtomicInteger()).incrementAndGet();
+            }
+        }
     }
 
     /**
@@ -903,6 +1037,8 @@ public class ChunkManager {
                 }
             }
         }
+
+        rebuildIndexes();
     }
 
     public void saveData() {

@@ -116,6 +116,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/placeholders/ChunkClaimExpansion.java` (lines 52–54)
 - **Issue:** `getPlayerChunkCount(UUID)` iterates all `chunkOwners.values()` (`O(N)` across all server claims) on every placeholder evaluation, causing unnecessary CPU load on scoreboards/tablists.
 - **Task:** Maintain an atomic/concurrent `Map<UUID, Integer>` (or `AtomicInteger`) counter updated on claim, unclaim, transfer, and load for `O(1)` lookups.
+- **Status:** ✅ **FIXED** — Added concurrent `playerChunkCounts`, `worldChunkCounts`, `playerWorldChunkCounts`, and `knownOwnerNames` indexes in `ChunkManager` with atomic update helpers across claim, unclaim, transfer, and load paths, making `getPlayerChunkCount`, `getWorldClaimCount`, and `getPlayerWorldChunkCount` `O(1)`.
 
 ### 18. First-Join Locale Write Causes Main-Thread Disk I/O & Locks Players to Old Default Locale
 - **Files:**
