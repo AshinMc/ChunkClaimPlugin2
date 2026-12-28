@@ -135,3 +135,6 @@ admin-resetflag-removed: "&aBandeira &e%flag% &aremovida de &e%count% &agrupo(s)
 admin-resetflag-enabled: "&aBandeira &e%flag% &aativada em &e%count% &agrupo(s) de reivindicação."
 admin-resetflag-disabled: "&eBandeira &e%flag% &edesativada em &e%count% &egrupo(s) de reivindicação."
 admin-gui-item-flags: "&dGerenciador Global de Bandeiras"
+deny-wilderness-break: "&cVocê não pode quebrar blocos na natureza. Reivindique um chunk com /claimchunk primeiro!"
+deny-wilderness-place: "&cVocê não pode colocar blocos na natureza. Reivindique um chunk com /claimchunk primeiro!"
+deny-wilderness-interact: "&cVocê não pode interagir com blocos na natureza. Reivindique um chunk com /claimchunk primeiro!"

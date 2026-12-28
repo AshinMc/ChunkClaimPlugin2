@@ -135,3 +135,6 @@ admin-resetflag-removed: "&aФлаг &e%flag% &aудалён из &e%count% &aг
 admin-resetflag-enabled: "&aФлаг &e%flag% &aпринудительно включён для &e%count% &aгрупп(ы) приватов."
 admin-resetflag-disabled: "&eФлаг &e%flag% &eпринудительно выключен для &e%count% &eгрупп(ы) приватов."
 admin-gui-item-flags: "&dГлобальный менеджер флагов"
+deny-wilderness-break: "&cНельзя ломать блоки в дикой местности. Сначала заприватьте чанк командой /claimchunk!"
+deny-wilderness-place: "&cНельзя ставить блоки в дикой местности. Сначала заприватьте чанк командой /claimchunk!"
+deny-wilderness-interact: "&cНельзя взаимодействовать с блоками в дикой местности. Сначала заприватьте чанк командой /claimchunk!"

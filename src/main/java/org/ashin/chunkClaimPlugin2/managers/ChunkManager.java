@@ -58,6 +58,9 @@ public class ChunkManager {
     // Cached config settings for zero-overhead hot-path lookups
     private final Map<String, Boolean> defaultFlagCache = new ConcurrentHashMap<>();
     private final Set<String> disabledWorldsCache = ConcurrentHashMap.newKeySet();
+    private volatile boolean wildernessEnabledCache = false;
+    private final Set<String> wildernessWorldsCache = ConcurrentHashMap.newKeySet();
+    private final Map<String, Boolean> wildernessActionsCache = new ConcurrentHashMap<>();
 
     // O(1) maintained indexes for fast placeholder and limit checks
     private final Map<UUID, AtomicInteger> playerChunkCounts = new ConcurrentHashMap<>();
@@ -116,6 +119,32 @@ public class ChunkManager {
                 disabledWorldsCache.add(worldName.trim().toLowerCase());
             }
         }
+
+        wildernessWorldsCache.clear();
+        wildernessActionsCache.clear();
+        wildernessEnabledCache = cfg.getBoolean("wilderness-protection.enabled", false);
+        for (String worldName : cfg.getStringList("wilderness-protection.worlds")) {
+            if (worldName != null && !worldName.isBlank()) {
+                wildernessWorldsCache.add(worldName.trim().toLowerCase());
+            }
+        }
+        wildernessActionsCache.put("block-break", cfg.getBoolean("wilderness-protection.block-break", true));
+        wildernessActionsCache.put("block-place", cfg.getBoolean("wilderness-protection.block-place", true));
+        wildernessActionsCache.put("block-interact", cfg.getBoolean("wilderness-protection.block-interact", false));
+        wildernessActionsCache.put("block-buckets", cfg.getBoolean("wilderness-protection.block-buckets", true));
+        wildernessActionsCache.put("block-explosions", cfg.getBoolean("wilderness-protection.block-explosions", true));
+        wildernessActionsCache.put("block-outward-spread", cfg.getBoolean("wilderness-protection.block-outward-spread", true));
+    }
+
+    /**
+     * Returns true if wilderness protection ("Plot Mode") is active for the specified world and action.
+     */
+    public boolean isWildernessProtected(org.bukkit.World world, String action) {
+        if (!wildernessEnabledCache || world == null) return false;
+        if (!wildernessWorldsCache.isEmpty() && !wildernessWorldsCache.contains(world.getName().toLowerCase())) {
+            return false;
+        }
+        return wildernessActionsCache.getOrDefault(action, true);
     }
 
     private boolean readFlagBoolean(FileConfiguration cfg, String path, boolean fallback) {

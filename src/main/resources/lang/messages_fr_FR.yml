@@ -135,3 +135,6 @@ admin-resetflag-removed: "&aDrapeau &e%flag% &aretirÃ© de &e%count% &agroupe(s
 admin-resetflag-enabled: "&aDrapeau &e%flag% &aactivÃ© de force sur &e%count% &agroupe(s) de revendication."
 admin-resetflag-disabled: "&eDrapeau &e%flag% &edÃ©sactivÃ© de force sur &e%count% &egroupe(s) de revendication."
 admin-gui-item-flags: "&dGestionnaire global des drapeaux"
+deny-wilderness-break: "&cVous ne pouvez pas casser de blocs dans la nature. Revendiquez un chunk avec /claimchunk d'abord !"
+deny-wilderness-place: "&cVous ne pouvez pas placer de blocs dans la nature. Revendiquez un chunk avec /claimchunk d'abord !"
+deny-wilderness-interact: "&cVous ne pouvez pas interagir avec les blocs dans la nature. Revendiquez un chunk avec /claimchunk d'abord !"

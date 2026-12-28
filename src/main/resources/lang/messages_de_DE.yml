@@ -135,3 +135,6 @@ admin-resetflag-removed: "&aFlag &e%flag% &avom &e%count% &aClaim-Gruppe(n) entf
 admin-resetflag-enabled: "&aFlag &e%flag% &afÃ¼r alle &e%count% &aClaim-Gruppe(n) zwangsweise aktiviert."
 admin-resetflag-disabled: "&eFlag &e%flag% &efÃ¼r alle &e%count% &eClaim-Gruppe(n) zwangsweise deaktiviert."
 admin-gui-item-flags: "&dGlobaler Flag-Manager"
+deny-wilderness-break: "&cDu kannst in der Wildnis keine Blöcke abbauen. Beanspruche zuerst einen Chunk mit /claimchunk!"
+deny-wilderness-place: "&cDu kannst in der Wildnis keine Blöcke platzieren. Beanspruche zuerst einen Chunk mit /claimchunk!"
+deny-wilderness-interact: "&cDu kannst in der Wildnis nicht mit Blöcken interagieren. Beanspruche zuerst einen Chunk mit /claimchunk!"

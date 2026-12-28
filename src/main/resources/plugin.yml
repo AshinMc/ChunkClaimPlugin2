@@ -136,6 +136,9 @@ permissions:
   chunkclaimprotection.bypass:
     description: Allows bypassing chunk protection checks
     default: op
+  ccp.wilderness.build:
+    description: Allows building and modifying blocks in protected wilderness when wilderness-protection is enabled
+    default: op
   chunkclaim.admin:
     description: Allows access to the admin settings GUI
     default: op

@@ -334,6 +334,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
   - `src/main/resources/lang/messages_*.yml` (all 7 locales)
 - **Task:** Add `wilderness-protection` configuration (disabled by default, per-world scoping, break/place/interact/buckets/explosions/outward-spread flags), `ccp.wilderness.build` (`default: op`) permission, outward claim-to-wilderness spread blocking, and localized wilderness denial messages.
+- **Status:** ✅ **IMPLEMENTED** — Added `wilderness-protection` section to `config.yml` and `ConfigMigrator`, `ccp.wilderness.build` permission in `plugin.yml`, cached `ChunkManager.isWildernessProtected(world, action)`, action-aware wilderness protection + outward spread/explosion blocking in `ChunkProtectionListener`, and localized `deny-wilderness-break`/`place`/`interact` keys across all 7 locale files.
 
 ### 41. Native Paper 1.21.6+ Dialog UI Adapter & Pre-Checked GUI Claim Button
 - **Files:**

@@ -24,6 +24,20 @@ disabled-worlds: []
 # - "world_the_end"
 # - "minigames"
 
+# Restrict building and griefing OUTSIDE of claimed chunks ("Plot Mode" for Creative/plot servers)
+wilderness-protection:
+  enabled: false
+  # Worlds where wilderness restrictions apply ([] = all worlds when enabled: true)
+  worlds: []
+  # Example:
+  # - "creative"
+  block-break: true
+  block-place: true
+  block-interact: false
+  block-buckets: true
+  block-explosions: true
+  block-outward-spread: true
+
 
 # ==============================================================================
 #  2. TERRITORY GREETINGS & NOTIFICATIONS

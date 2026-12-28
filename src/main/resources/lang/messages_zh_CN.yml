@@ -135,3 +135,7 @@ admin-resetflag-removed: "&aå·²ä»Ž &e%count% &aä¸ªé¢†åœ°ç»„�
 admin-resetflag-enabled: "&aå·²åœ¨æ‰€æœ‰ &e%count% &aä¸ªé¢†åœ°ç»„ä¸­å¼ºåˆ¶å¼€å¯æ ‡å¿— &e%flag%&aã€‚"
 admin-resetflag-disabled: "&eå·²åœ¨æ‰€æœ‰ &e%count% &eä¸ªé¢†åœ°ç»„ä¸­å¼ºåˆ¶å…³é—­æ ‡å¿— &e%flag%&eã€‚"
 admin-gui-item-flags: "&då…¨å±€æ ‡å¿—ç®¡ç†å™¨"
+
+deny-wilderness-break: "&c你不能在野外破坏方块。请先使用 /claimchunk 领地！"
+deny-wilderness-place: "&c你不能在野外放置方块。请先使用 /claimchunk 领地！"
+deny-wilderness-interact: "&c你不能在野外与方块交互。请先使用 /claimchunk 领地！"

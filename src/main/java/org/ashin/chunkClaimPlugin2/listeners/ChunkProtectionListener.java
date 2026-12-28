@@ -55,23 +55,17 @@ public class ChunkProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (canModifyChunk(event.getPlayer(), event.getBlock().getChunk())) {
-            return;
-        }
-        event.setCancelled(true);
-        if (messages.isMessageEnabled("deny-break")) {
-            event.getPlayer().sendMessage(messages.getFor(event.getPlayer().getUniqueId(), "deny-break"));
-        }
+        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "block-break", "deny-break", "deny-wilderness-break");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        if (!checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place")) {
+        if (!checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "block-place", "deny-place", "deny-wilderness-place")) {
             return;
         }
         if (event instanceof org.bukkit.event.block.BlockMultiPlaceEvent multi) {
             for (org.bukkit.block.BlockState state : multi.getReplacedBlockStates()) {
-                if (!checkModifyOrCancel(event.getPlayer(), state.getChunk(), event, "deny-place")) {
+                if (!checkModifyOrCancel(event.getPlayer(), state.getChunk(), event, "block-place", "deny-place", "deny-wilderness-place")) {
                     return;
                 }
             }
@@ -83,7 +77,7 @@ public class ChunkProtectionListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onTakeLecternBook(org.bukkit.event.player.PlayerTakeLecternBookEvent event) {
-        checkModifyOrCancel(event.getPlayer(), event.getLectern().getChunk(), event, "deny-interact");
+        checkModifyOrCancel(event.getPlayer(), event.getLectern().getChunk(), event, "block-interact", "deny-interact", "deny-wilderness-interact");
     }
 
     /**
@@ -91,17 +85,17 @@ public class ChunkProtectionListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSignChange(org.bukkit.event.block.SignChangeEvent event) {
-        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-interact");
+        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "block-place", "deny-interact", "deny-wilderness-place");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place");
+        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "block-buckets", "deny-place", "deny-wilderness-place");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
-        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-break");
+        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "block-buckets", "deny-break", "deny-wilderness-break");
     }
 
     /**
@@ -147,11 +141,12 @@ public class ChunkProtectionListener implements Listener {
             return;
         }
         UUID targetOwner = chunkManager.getChunkOwner(target.getChunk());
-        if (targetOwner == null) {
-            return;
-        }
         UUID sourceOwner = chunkManager.getChunkOwner(dispenser.getChunk());
-        if (!targetOwner.equals(sourceOwner)) {
+        if (targetOwner != null) {
+            if (!targetOwner.equals(sourceOwner)) {
+                event.setCancelled(true);
+            }
+        } else if (sourceOwner != null && chunkManager.isWildernessProtected(target.getWorld(), "block-outward-spread")) {
             event.setCancelled(true);
         }
     }
@@ -162,9 +157,13 @@ public class ChunkProtectionListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSpongeAbsorb(org.bukkit.event.block.SpongeAbsorbEvent event) {
         UUID spongeOwner = chunkManager.getChunkOwner(event.getBlock().getChunk());
+        boolean blockOutward = chunkManager.isWildernessProtected(event.getBlock().getWorld(), "block-outward-spread");
         event.getBlocks().removeIf(state -> {
             UUID targetOwner = chunkManager.getChunkOwner(state.getChunk());
-            return targetOwner != null && !targetOwner.equals(spongeOwner);
+            if (targetOwner != null) {
+                return !targetOwner.equals(spongeOwner);
+            }
+            return spongeOwner != null && blockOutward;
         });
     }
 
@@ -176,11 +175,12 @@ public class ChunkProtectionListener implements Listener {
             return;
         }
         UUID toOwner = chunkManager.getChunkOwner(to.getChunk());
-        if (toOwner == null) {
-            return;
-        }
         UUID fromOwner = chunkManager.getChunkOwner(from.getChunk());
-        if (!toOwner.equals(fromOwner)) {
+        if (toOwner != null) {
+            if (!toOwner.equals(fromOwner)) {
+                event.setCancelled(true);
+            }
+        } else if (fromOwner != null && chunkManager.isWildernessProtected(to.getWorld(), "block-outward-spread")) {
             event.setCancelled(true);
         }
     }
@@ -202,24 +202,25 @@ public class ChunkProtectionListener implements Listener {
     private boolean shouldCancelPiston(org.bukkit.block.Block pistonBlock, java.util.List<org.bukkit.block.Block> movedBlocks,
                                        org.bukkit.block.BlockFace direction, boolean isExtend) {
         UUID pistonOwner = chunkManager.getChunkOwner(pistonBlock.getChunk());
+        boolean blockOutward = pistonOwner != null && chunkManager.isWildernessProtected(pistonBlock.getWorld(), "block-outward-spread");
 
         // Check piston head reach into adjacent block when extending
         if (isExtend) {
             org.bukkit.block.Block headTarget = pistonBlock.getRelative(direction);
             UUID headOwner = chunkManager.getChunkOwner(headTarget.getChunk());
-            if (headOwner != null && !headOwner.equals(pistonOwner)) {
+            if ((headOwner != null && !headOwner.equals(pistonOwner)) || (headOwner == null && blockOutward)) {
                 return true;
             }
         }
 
         for (org.bukkit.block.Block b : movedBlocks) {
             UUID blockOwner = chunkManager.getChunkOwner(b.getChunk());
-            if (blockOwner != null && !blockOwner.equals(pistonOwner)) {
+            if ((blockOwner != null && !blockOwner.equals(pistonOwner)) || (blockOwner == null && blockOutward)) {
                 return true;
             }
             org.bukkit.block.Block dest = b.getRelative(direction);
             UUID destOwner = chunkManager.getChunkOwner(dest.getChunk());
-            if (destOwner != null && !destOwner.equals(pistonOwner)) {
+            if ((destOwner != null && !destOwner.equals(pistonOwner)) || (destOwner == null && blockOutward)) {
                 return true;
             }
         }
@@ -248,14 +249,27 @@ public class ChunkProtectionListener implements Listener {
             }
         }
 
-        if (canModifyChunk(event.getPlayer(), event.getClickedBlock().getChunk())) {
+        if (canModifyChunk(event.getPlayer(), event.getClickedBlock().getChunk(), "block-interact")) {
             return;
         }
 
         Chunk chunk = event.getClickedBlock().getChunk();
+        boolean isWilderness = !chunkManager.isChunkClaimed(chunk);
         String name = event.getClickedBlock().getType().name();
         org.bukkit.event.block.Action action = event.getAction();
         boolean isPhysical = action == org.bukkit.event.block.Action.PHYSICAL;
+
+        // Wilderness Plot Mode interaction block
+        if (isWilderness) {
+            if (!isPhysical && (isUnconditionalInteractBlocked(name, event.getItem() != null ? event.getItem().getType().name() : "")
+                    || resolveInteractionFlag(name) != null)) {
+                event.setCancelled(true);
+                if (messages.isMessageEnabled("deny-interact")) {
+                    event.getPlayer().sendMessage(messages.getFor(event.getPlayer().getUniqueId(), "deny-wilderness-interact"));
+                }
+            }
+            return;
+        }
 
         // Unconditionally block left-click dragon egg teleport and right-click block-modifying tools/states
         if (action == org.bukkit.event.block.Action.LEFT_CLICK_BLOCK && name.equals("DRAGON_EGG")) {
@@ -920,7 +934,7 @@ public class ChunkProtectionListener implements Listener {
             Chunk targetChunk = state.getLocation().getChunk();
             UUID targetOwner = chunkManager.getChunkOwner(targetChunk);
             if (targetOwner == null) {
-                return false;
+                return originOwner != null && chunkManager.isWildernessProtected(targetChunk.getWorld(), "block-outward-spread");
             }
             if (player != null) {
                 return !canModifyChunk(player, targetChunk);
@@ -961,7 +975,9 @@ public class ChunkProtectionListener implements Listener {
                 || exploder instanceof org.bukkit.entity.WitherSkull;
         event.blockList().removeIf(block -> {
             Chunk c = block.getChunk();
-            if (!chunkManager.isChunkClaimed(c)) return false;
+            if (!chunkManager.isChunkClaimed(c)) {
+                return chunkManager.isWildernessProtected(c.getWorld(), "block-explosions");
+            }
             return chunkManager.isChunkFlagEnabled(c, ChunkManager.FLAG_EXPLOSIONS)
                     || (isMobExplosion && chunkManager.isChunkFlagEnabled(c, ChunkManager.FLAG_MOB_GRIEFING));
         });
@@ -973,10 +989,13 @@ public class ChunkProtectionListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        // Only filter if explosions flag is enabled on claimed chunks
-        event.blockList().removeIf(block -> 
-            chunkManager.isChunkClaimed(block.getChunk()) && 
-            chunkManager.isChunkFlagEnabled(block.getChunk(), ChunkManager.FLAG_EXPLOSIONS));
+        event.blockList().removeIf(block -> {
+            Chunk c = block.getChunk();
+            if (!chunkManager.isChunkClaimed(c)) {
+                return chunkManager.isWildernessProtected(c.getWorld(), "block-explosions");
+            }
+            return chunkManager.isChunkFlagEnabled(c, ChunkManager.FLAG_EXPLOSIONS);
+        });
     }
 
     // ── Mob spawning prevention (flag-gated) ──
@@ -1318,21 +1337,48 @@ public class ChunkProtectionListener implements Listener {
     }
 
     private boolean checkModifyOrCancel(Player player, Chunk chunk, Cancellable event, String denyKey) {
-        if (canModifyChunk(player, chunk)) {
+        String wildernessAction = "deny-break".equals(denyKey) ? "block-break"
+                : ("deny-interact".equals(denyKey) ? "block-interact" : "block-place");
+        String wildernessDenyKey = "deny-break".equals(denyKey) ? "deny-wilderness-break"
+                : ("deny-interact".equals(denyKey) ? "deny-wilderness-interact" : "deny-wilderness-place");
+        return checkModifyOrCancel(player, chunk, event, wildernessAction, denyKey, wildernessDenyKey);
+    }
+
+    private boolean checkModifyOrCancel(Player player, Chunk chunk, Cancellable event,
+                                        String wildernessAction, String claimDenyKey, String wildernessDenyKey) {
+        if (canModifyChunk(player, chunk, wildernessAction)) {
             return true;
         }
         event.setCancelled(true);
-        if (denyKey != null && messages.isMessageEnabled(denyKey)) {
-            player.sendMessage(messages.getFor(player.getUniqueId(), denyKey));
+        boolean isWilderness = !chunkManager.isChunkClaimed(chunk);
+        String msgKey = isWilderness ? wildernessDenyKey : claimDenyKey;
+        if (claimDenyKey != null && messages.isMessageEnabled(claimDenyKey)) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), msgKey));
         }
         return false;
     }
 
     private boolean canModifyChunk(Player player, Chunk chunk) {
+        return canModifyChunk(player, chunk, "block-place");
+    }
+
+    private boolean canModifyChunk(Player player, Chunk chunk, String wildernessAction) {
         UUID owner = chunkManager.getChunkOwner(chunk);
 
-        // Not claimed or player is the owner
-        if (owner == null || owner.equals(player.getUniqueId()) || player.hasPermission("chunkclaimprotection.bypass")) {
+        if (player.hasPermission("chunkclaimprotection.bypass")) {
+            return true;
+        }
+
+        // Unclaimed wilderness: enforce Plot Mode if enabled for this world and action
+        if (owner == null) {
+            if (chunkManager.isWildernessProtected(chunk.getWorld(), wildernessAction)
+                    && !player.hasPermission("ccp.wilderness.build")) {
+                return false;
+            }
+            return true;
+        }
+
+        if (owner.equals(player.getUniqueId())) {
             return true;
         }
 

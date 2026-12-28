@@ -81,6 +81,7 @@ public final class ConfigMigrator {
         copySectionIfPresent(existing, preservedValues, "visualization");
         copySectionIfPresent(existing, preservedValues, "message-toggles");
         copySectionIfPresent(existing, preservedValues, "claim-flags");
+        copySectionIfPresent(existing, preservedValues, "wilderness-protection");
         copySectionIfPresent(existing, preservedValues, "event-commands");
         copySectionIfPresent(existing, preservedValues, "messages");
 
