@@ -211,6 +211,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChatRenameListener.java` (lines 29–89)
 - **Issue:** `AsyncPlayerChatEvent` runs off the main thread on Paper and Spigot, yet `onPlayerChat()` mutates Bukkit's unsynchronized `EntityMetadataStore` (`hasMetadata`/`getMetadata`/`removeMetadata`) and calls `messages.getFor(...)` (which accesses `MessageManager.playerData` and `PlaceholderAPI.setPlaceholders(...)` asynchronously).
 - **Task:** Replace Bukkit entity metadata for rename/sell prompts with a thread-safe `ConcurrentHashMap<UUID, PendingPrompt>`, and dispatch all `messages.getFor(...)` / `player.sendMessage(...)` calls synchronously via `getScheduler().runTask(...)`.
+- **Status:** ✅ **FIXED** — Created thread-safe `TextInputService` (`ConcurrentHashMap<UUID, PendingPrompt>`, 60s TTL), replaced all `EntityMetadata` usage in `SettingsGUIListener` and `ChatRenameListener`, dispatched all message/validation/mutation work onto the main thread via `runTask`, and cleaned up prompts on `PlayerQuitEvent` and plugin disable.
 
 ### 28. `api-version: '1.13'` Forces Legacy Commodore Bytecode Rewriting on Paper/Spigot
 - **Files:**

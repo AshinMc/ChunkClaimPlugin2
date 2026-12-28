@@ -21,18 +21,27 @@ public class SettingsGUIListener implements Listener {
     private final ChunkManager chunkManager;
     private final MessageManager messages;
     private final org.ashin.chunkClaimPlugin2.economy.EconomyManager economyManager;
+    private final org.ashin.chunkClaimPlugin2.input.TextInputService textInputService;
     private final SettingsGUI gui;
 
-    public SettingsGUIListener(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages, org.ashin.chunkClaimPlugin2.economy.EconomyManager economyManager) {
+    public SettingsGUIListener(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages,
+                               org.ashin.chunkClaimPlugin2.economy.EconomyManager economyManager) {
+        this(plugin, chunkManager, messages, economyManager, new org.ashin.chunkClaimPlugin2.input.TextInputService());
+    }
+
+    public SettingsGUIListener(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages,
+                               org.ashin.chunkClaimPlugin2.economy.EconomyManager economyManager,
+                               org.ashin.chunkClaimPlugin2.input.TextInputService textInputService) {
         this.plugin = plugin;
         this.chunkManager = chunkManager;
         this.messages = messages;
         this.economyManager = economyManager;
+        this.textInputService = textInputService;
         this.gui = new SettingsGUI(plugin, chunkManager, messages, economyManager);
     }
 
     public SettingsGUIListener(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages) {
-        this(plugin, chunkManager, messages, null);
+        this(plugin, chunkManager, messages, null, new org.ashin.chunkClaimPlugin2.input.TextInputService());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -272,10 +281,7 @@ public class SettingsGUIListener implements Listener {
             String renameLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-rename"));
             if (name.equals(renameLabel) && clicked.getType() == Material.NAME_TAG) {
                 player.closeInventory();
-                player.removeMetadata("ccp_selling_claim", plugin);
-                player.removeMetadata("ccp_selling_claim_time", plugin);
-                player.setMetadata("ccp_renaming_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
-                player.setMetadata("ccp_renaming_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
+                textInputService.startRenamePrompt(player.getUniqueId(), claimName);
                 player.sendMessage(messages.getFor(player.getUniqueId(), "rename-prompt", "name", claimName));
                 return;
             }
@@ -295,10 +301,7 @@ public class SettingsGUIListener implements Listener {
             // Sell claim button
             if (clicked.getType() == Material.EMERALD && economyManager != null && economyManager.isEconomyEnabled()) {
                 player.closeInventory();
-                player.removeMetadata("ccp_renaming_claim", plugin);
-                player.removeMetadata("ccp_renaming_claim_time", plugin);
-                player.setMetadata("ccp_selling_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
-                player.setMetadata("ccp_selling_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
+                textInputService.startSellPrompt(player.getUniqueId(), claimName);
                 player.sendMessage(messages.getFor(player.getUniqueId(), "sell-prompt", "name", claimName));
                 return;
             }
