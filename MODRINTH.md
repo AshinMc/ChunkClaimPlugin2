@@ -87,7 +87,7 @@ Optionally disable building, breaking, buckets, explosions, and outward spread *
 * **On (Plot Mode):** *"Build **only** inside your own claims (or claims you're trusted in) — wilderness is off-limits."*
 
 ### Native Paper 1.21.6+ Dialog UI
-With `ui.input-mode: AUTO`, claim naming, renaming, and pricing use native Minecraft Dialog popups on **Paper 1.21.6+** and automatically fall back to thread-safe chat prompts on Spigot and Paper 1.19.4–1.21.5. The `/chunksettings` menu also includes a **Claim Current Chunk** button that checks limits, disabled worlds, WorldGuard, and affordability before prompting for a name.
+With `ui.input-mode: AUTO`, claim naming, renaming, and pricing use native Minecraft Dialog popups on **Paper 1.21.6+** and automatically fall back to thread-safe chat prompts on Spigot and Paper 1.19.4–1.21.5. The `/chunksettings` menu also includes a **Claim Current Chunk** button — and `/chunksettings claim` command trigger for chat or custom menus — that checks limits, disabled worlds, WorldGuard, and affordability before prompting for a name.
 
 ### Custom Menu Ready (DeluxeMenus / ChestCommands)
 Every setting in `/chunksettings` features dedicated CLI subcommands (`flag`, `trust`, `untrust`, `particle`, `rename`, `transfer`, `unclaim`) with full tab-completion. Server owners can bind buttons in DeluxeMenus or custom GUI plugins directly to CCP subcommands.

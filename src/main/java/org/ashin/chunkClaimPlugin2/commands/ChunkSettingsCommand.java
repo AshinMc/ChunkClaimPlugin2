@@ -3,6 +3,8 @@ package org.ashin.chunkClaimPlugin2.commands;
 import org.ashin.chunkClaimPlugin2.economy.EconomyManager;
 import org.ashin.chunkClaimPlugin2.gui.AdminSettingsGUI;
 import org.ashin.chunkClaimPlugin2.gui.SettingsGUI;
+import org.ashin.chunkClaimPlugin2.input.ClaimPromptHandler;
+import org.ashin.chunkClaimPlugin2.input.TextInputService;
 import org.ashin.chunkClaimPlugin2.managers.ChunkManager;
 import org.ashin.chunkClaimPlugin2.managers.MessageManager;
 import org.bukkit.Bukkit;
@@ -26,6 +28,7 @@ import java.util.UUID;
  * Handles /chunksettings command.
  * If executed without arguments, opens the Settings GUI.
  * Also provides full command-line subcommands for custom menus (DeluxeMenus, CommandPanels, etc.):
+ *  - /chunksettings claim
  *  - /chunksettings flag <claim> <flag> [true|false|toggle]
  *  - /chunksettings trust <claim> <player>
  *  - /chunksettings untrust <claim> <player>
@@ -42,13 +45,23 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
     private final ChunkManager chunkManager;
     private final MessageManager messages;
     private final EconomyManager economyManager;
+    private final ClaimPromptHandler claimPromptHandler;
     private final SettingsGUI gui;
 
     public ChunkSettingsCommand(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages, EconomyManager economyManager) {
+        this(plugin, chunkManager, messages, economyManager,
+                new ClaimPromptHandler(plugin, chunkManager, messages, economyManager, new TextInputService()));
+    }
+
+    public ChunkSettingsCommand(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages,
+                                EconomyManager economyManager, ClaimPromptHandler claimPromptHandler) {
         this.plugin = plugin;
         this.chunkManager = chunkManager;
         this.messages = messages;
         this.economyManager = economyManager;
+        this.claimPromptHandler = claimPromptHandler != null
+                ? claimPromptHandler
+                : new ClaimPromptHandler(plugin, chunkManager, messages, economyManager, new TextInputService());
         this.gui = new SettingsGUI(plugin, chunkManager, messages, economyManager);
     }
 
@@ -70,6 +83,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase();
         switch (sub) {
+            case "claim" -> claimPromptHandler.startClaimHerePrompt(player);
             case "flag" -> handleFlag(player, label, args);
             case "trust" -> handleTrust(player, label, args, true);
             case "untrust" -> handleTrust(player, label, args, false);
@@ -95,6 +109,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
     private void sendHelp(Player player, String label) {
         player.sendMessage(ChatColor.GOLD + "=== Chunk Settings Commands ===");
         player.sendMessage(ChatColor.YELLOW + "/" + label + ChatColor.GRAY + " - Open the interactive settings GUI");
+        player.sendMessage(ChatColor.YELLOW + "/" + label + " claim " + ChatColor.GRAY + "- Pre-check and claim your current chunk via Dialog/chat prompt");
         player.sendMessage(ChatColor.YELLOW + "/" + label + " flag <claim> <flag> [true|false|toggle] " + ChatColor.GRAY + "- Toggle or set claim flag");
         player.sendMessage(ChatColor.YELLOW + "/" + label + " trust <claim> <player> " + ChatColor.GRAY + "- Trust a player in your claim");
         player.sendMessage(ChatColor.YELLOW + "/" + label + " untrust <claim> <player> " + ChatColor.GRAY + "- Remove trust from a player");
@@ -384,7 +399,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player player)) return Collections.emptyList();
 
         if (args.length == 1) {
-            List<String> subs = List.of("flag", "trust", "untrust", "particle", "rename", "transfer", "tp", "visualize", "unclaim", "lang", "menu", "help");
+            List<String> subs = List.of("claim", "flag", "trust", "untrust", "particle", "rename", "transfer", "tp", "visualize", "unclaim", "lang", "menu", "help");
             List<String> res = new ArrayList<>();
             for (String s : subs) {
                 if (s.toLowerCase().startsWith(args[0].toLowerCase())) res.add(s);

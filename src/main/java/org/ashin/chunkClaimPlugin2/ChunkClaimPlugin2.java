@@ -19,6 +19,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
     private EconomyManager economyManager;
     private VisualizeChunkCommand visualizeChunkCommand;
     private org.ashin.chunkClaimPlugin2.input.TextInputService textInputService;
+    private org.ashin.chunkClaimPlugin2.input.ClaimPromptHandler claimPromptHandler;
     private org.ashin.chunkClaimPlugin2.listeners.PlayerMoveListener playerMoveListener;
 
     public static ChunkClaimPlugin2 getInstance() {
@@ -39,6 +40,10 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
 
     public org.ashin.chunkClaimPlugin2.input.TextInputService getTextInputService() {
         return textInputService;
+    }
+
+    public org.ashin.chunkClaimPlugin2.input.ClaimPromptHandler getClaimPromptHandler() {
+        return claimPromptHandler;
     }
 
     /**
@@ -77,6 +82,8 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         messageManager = new MessageManager(this);
         economyManager = new EconomyManager(this);
         textInputService = new org.ashin.chunkClaimPlugin2.input.TextInputService();
+        claimPromptHandler = new org.ashin.chunkClaimPlugin2.input.ClaimPromptHandler(
+                this, chunkManager, messageManager, economyManager, textInputService);
 
         // Initialize public Developer API
         org.ashin.chunkClaimPlugin2.api.ChunkClaimAPI.init(chunkManager);
@@ -97,7 +104,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         getServer().getPluginManager().registerEvents(protectionListener, this);
         protectionListener.registerDynamicMountListener();
         getServer().getPluginManager().registerEvents(new PlayerJoinLocaleListener(messageManager, economyManager, chunkManager), this);
-        getServer().getPluginManager().registerEvents(new SettingsGUIListener(this, chunkManager, messageManager, economyManager, textInputService), this);
+        getServer().getPluginManager().registerEvents(new SettingsGUIListener(this, chunkManager, messageManager, economyManager, textInputService, claimPromptHandler), this);
         getServer().getPluginManager().registerEvents(new AdminSettingsGUIListener(this, chunkManager, messageManager), this);
         getServer().getPluginManager().registerEvents(new ItemClaimListener(this, chunkManager, messageManager, economyManager), this);
         this.playerMoveListener = new org.ashin.chunkClaimPlugin2.listeners.PlayerMoveListener(this, chunkManager, messageManager, economyManager);
@@ -149,7 +156,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         }
 
         if (getCommand("chunksettings") != null) {
-            ChunkSettingsCommand settingsCmd = new ChunkSettingsCommand(this, chunkManager, messageManager, economyManager);
+            ChunkSettingsCommand settingsCmd = new ChunkSettingsCommand(this, chunkManager, messageManager, economyManager, claimPromptHandler);
             getCommand("chunksettings").setExecutor(settingsCmd);
             getCommand("chunksettings").setTabCompleter(settingsCmd);
         }

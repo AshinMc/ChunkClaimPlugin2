@@ -366,6 +366,7 @@ To support this, every setting and action in CCP is exposed via **CLI subcommand
 
 | Subcommand | Description | Syntax Example |
 |---|---|---|
+| `claim` | Run pre-flight checks and open the native Dialog UI (or chat prompt) to claim your current chunk | `/chunksettings claim` |
 | `flag` | Toggle or explicitly set a claim flag | `/chunksettings flag Castle pvp toggle`<br>`/chunksettings flag Castle mob-spawning true` |
 | `trust` | Trust a player in a claim | `/chunksettings trust Castle Notch` |
 | `untrust` | Remove trust from a player | `/chunksettings untrust Castle Notch` |
@@ -519,7 +520,7 @@ ui:
 ```
 
 - **Zero-dependency compatibility:** On Spigot and Paper 1.19.4–1.21.5, `AUTO` automatically falls back to thread-safe chat prompts with a 60-second timeout.
-- **Pre-Checked Claim Current Chunk Button:** Inside `/chunksettings`, the **Claim Current Chunk** emerald block button (slot 12) shows the player's next chunk cost in its lore and verifies **claimed status, disabled worlds, claim limit, WorldGuard, and affordability** *before* opening the naming dialog/prompt so players never waste time typing a name they cannot afford.
+- **Pre-Checked Claim Current Chunk Button & Command:** Inside `/chunksettings`, the **Claim Current Chunk** emerald block button (slot 12) shows the player's next chunk cost in its lore — and running `/chunksettings claim` from chat or custom menus (e.g. `[player] chunksettings claim` in DeluxeMenus) triggers the same flow — verifying **claimed status, disabled worlds, claim limit, WorldGuard, and affordability** *before* opening the naming dialog/prompt so players never waste time typing a name they cannot afford.
 
 ---
 
