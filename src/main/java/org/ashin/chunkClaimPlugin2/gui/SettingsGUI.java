@@ -190,7 +190,7 @@ public class SettingsGUI {
 
     public void openClaimDetails(Player player, String claimName) {
         String title = messages.getFor(player.getUniqueId(), "gui-title-claim-details");
-        Inventory inv = Bukkit.createInventory(new SettingsHolder(View.CLAIM_DETAILS), 27, ChatColor.stripColor(title));
+        Inventory inv = Bukkit.createInventory(new SettingsHolder(View.CLAIM_DETAILS, claimName), 27, ChatColor.stripColor(title));
 
         List<ChunkData> chunks = chunkManager.getChunksByName(player.getUniqueId(), claimName);
 
@@ -387,7 +387,7 @@ public class SettingsGUI {
 
     public void openDeleteConfirm(Player player, String claimName) {
         String title = messages.getFor(player.getUniqueId(), "gui-title-delete-confirm");
-        Inventory inv = Bukkit.createInventory(new SettingsHolder(View.DELETE_CONFIRM), 27, ChatColor.stripColor(title));
+        Inventory inv = Bukkit.createInventory(new SettingsHolder(View.DELETE_CONFIRM, claimName), 27, ChatColor.stripColor(title));
 
         List<ChunkData> chunks = chunkManager.getChunksByName(player.getUniqueId(), claimName);
 

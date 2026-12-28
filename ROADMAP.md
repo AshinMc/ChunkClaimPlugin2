@@ -185,6 +185,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java` (lines 269–368)
 - **Issue:** `openClaimDetails()` and `openDeleteConfirm()` pass `claimName == null` to `SettingsHolder`, forcing `SettingsGUIListener` to scrape `claimName` out of slot 11/13 display names.
 - **Task:** Pass `claimName` directly into `new SettingsHolder(View.CLAIM_DETAILS, claimName)` and `new SettingsHolder(View.DELETE_CONFIRM, claimName)` and read `sh.claimName`.
+- **Status:** ✅ **FIXED** — Passed `claimName` directly to `SettingsHolder` in `SettingsGUI.openClaimDetails` and `openDeleteConfirm`, updated `SettingsGUIListener` to read `sh.claimName` (with fallback), and cleaned up the `flagKey.replace("-", "-")` no-op.
 
 ### 25. Incomplete Fallback Array in `MessageManager.getAvailableLocales()` & Dead `WorldGuardHandler.java` Class
 - **Files:**

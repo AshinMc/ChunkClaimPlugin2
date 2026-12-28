@@ -221,7 +221,7 @@ public class SettingsGUIListener implements Listener {
         chunkManager.setClaimFlag(player.getUniqueId(), sh.claimName, flagKey, !current);
         chunkManager.saveData();
 
-        String flagLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-flag-" + flagKey.replace("-", "-")));
+        String flagLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-flag-" + flagKey));
         String state = !current
             ? ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-flag-enabled"))
             : ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-flag-disabled"));
@@ -260,19 +260,23 @@ public class SettingsGUIListener implements Listener {
         if (isDetails) {
             // Back
             if (clicked.getType() == Material.ARROW) { gui.openClaims(player); return; }
+            String claimName = sh.claimName;
+            if (claimName == null) {
+                ItemStack info = top.getItem(11);
+                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
+                    claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
+                }
+            }
+            if (claimName == null) return;
             
             String renameLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-rename"));
             if (name.equals(renameLabel) && clicked.getType() == Material.NAME_TAG) {
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    player.closeInventory();
-                    player.removeMetadata("ccp_selling_claim", plugin);
-                    player.removeMetadata("ccp_selling_claim_time", plugin);
-                    player.setMetadata("ccp_renaming_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
-                    player.setMetadata("ccp_renaming_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
-                    player.sendMessage(messages.getFor(player.getUniqueId(), "rename-prompt", "name", claimName));
-                }
+                player.closeInventory();
+                player.removeMetadata("ccp_selling_claim", plugin);
+                player.removeMetadata("ccp_selling_claim_time", plugin);
+                player.setMetadata("ccp_renaming_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
+                player.setMetadata("ccp_renaming_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
+                player.sendMessage(messages.getFor(player.getUniqueId(), "rename-prompt", "name", claimName));
                 return;
             }
 
@@ -281,45 +285,27 @@ public class SettingsGUIListener implements Listener {
             String trustLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-trust"));
             String settingsLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-claim-settings"));
             if (name.equals(trustLabel) && clicked.getType() == Material.PLAYER_HEAD) {
-                // Open trust GUI for this claim
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    gui.openTrust(player, claimName);
-                }
+                gui.openTrust(player, claimName);
                 return;
             }
             if (name.equals(settingsLabel) && clicked.getType() == Material.REDSTONE_TORCH) {
-                // Open claim settings GUI
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    gui.openClaimSettings(player, claimName);
-                }
+                gui.openClaimSettings(player, claimName);
                 return;
             }
             // Sell claim button
             if (clicked.getType() == Material.EMERALD && economyManager != null && economyManager.isEconomyEnabled()) {
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    player.closeInventory();
-                    player.removeMetadata("ccp_renaming_claim", plugin);
-                    player.removeMetadata("ccp_renaming_claim_time", plugin);
-                    player.setMetadata("ccp_selling_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
-                    player.setMetadata("ccp_selling_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
-                    player.sendMessage(messages.getFor(player.getUniqueId(), "sell-prompt", "name", claimName));
-                }
+                player.closeInventory();
+                player.removeMetadata("ccp_renaming_claim", plugin);
+                player.removeMetadata("ccp_renaming_claim_time", plugin);
+                player.setMetadata("ccp_selling_claim", new org.bukkit.metadata.FixedMetadataValue(plugin, claimName));
+                player.setMetadata("ccp_selling_claim_time", new org.bukkit.metadata.FixedMetadataValue(plugin, System.currentTimeMillis()));
+                player.sendMessage(messages.getFor(player.getUniqueId(), "sell-prompt", "name", claimName));
                 return;
             }
             // Transfer ownership button
             String transferLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-transfer"));
             if (name.equals(transferLabel) && clicked.getType() == Material.ENDER_EYE) {
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    gui.openTransfer(player, claimName);
-                }
+                gui.openTransfer(player, claimName);
                 return;
             }
             if (name.equals(telep)) {
@@ -327,13 +313,8 @@ public class SettingsGUIListener implements Listener {
                     player.sendMessage(messages.getFor(player.getUniqueId(), "teleport-no-permission"));
                     return;
                 }
-                if (top == null) return; // safety
-                ItemStack info = top.getItem(11);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    player.closeInventory();
-                    player.performCommand("chunktp " + claimName);
-                }
+                player.closeInventory();
+                player.performCommand("chunktp " + claimName);
             }
             return;
         }
@@ -344,12 +325,15 @@ public class SettingsGUIListener implements Listener {
             if (name.equals(cancel)) { gui.openDelete(player); return; }
 
             if (name.equals(confirm)) {
-                if (top == null) return; // safety
-                // Parse claim name from center info item (slot 13)
-                ItemStack info = top.getItem(13);
-                if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
-                    String claimName = chunkManager.resolveCanonicalClaimName(
-                            player.getUniqueId(), ChatColor.stripColor(info.getItemMeta().getDisplayName()));
+                String rawClaimName = sh.claimName;
+                if (rawClaimName == null) {
+                    ItemStack info = top.getItem(13);
+                    if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
+                        rawClaimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
+                    }
+                }
+                if (rawClaimName != null) {
+                    String claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), rawClaimName);
                     int countBefore = chunkManager.getPlayerChunkCount(player.getUniqueId());
                     java.util.List<Double> trackedCosts = chunkManager.getGroupTrackedPaidCosts(player.getUniqueId(), claimName);
                     int count = chunkManager.unclaimByName(player.getUniqueId(), claimName);
