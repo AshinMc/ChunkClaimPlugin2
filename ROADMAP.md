@@ -16,6 +16,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java` (lines 389–410)
 - **Issue:** Unlike `/chunksettings transfer <claim> <player>`, the GUI `TRANSFER_CONFIRM` handler calls `chunkManager.transferClaim(...)` directly without checking whether the recipient would exceed `max-claims-per-player` (and without notifying the recipient).
 - **Task:** Enforce target player claim-limit validation in `SettingsGUIListener` before transferring ownership and send the recipient notification message.
+- **Status:** ✅ **FIXED** — Added recipient `max-claims-per-player` limit check, `transferClaimWithResult(...)` name-collision protection, and online recipient notification to `SettingsGUIListener` (`TRANSFER_CONFIRM`).
 
 ### 3. Payment Executed Before `ChunkTransferEvent` & Name Collision Merging on Transfer/Purchase
 - **Files:**

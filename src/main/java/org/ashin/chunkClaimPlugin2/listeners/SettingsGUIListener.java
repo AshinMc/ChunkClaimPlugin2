@@ -415,13 +415,31 @@ public class SettingsGUIListener implements Listener {
                     org.bukkit.OfflinePlayer offlineTarget = sm.getOwningPlayer();
                     if (offlineTarget != null) {
                         java.util.UUID targetUUID = offlineTarget.getUniqueId();
-                        int transferred = chunkManager.transferClaim(player.getUniqueId(), targetUUID, sh.claimName);
-                        if (transferred > 0) {
+                        Player targetOnline = Bukkit.getPlayer(targetUUID);
+                        String targetName = targetOnline != null ? targetOnline.getName() : offlineTarget.getName();
+                        if (targetName == null) targetName = targetUUID.toString();
+
+                        String canonicalClaim = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), sh.claimName);
+                        int groupChunks = chunkManager.getChunksByName(player.getUniqueId(), canonicalClaim).size();
+                        int defaultMax = plugin.getConfig().getInt("max-claims-per-player", 10);
+                        int maxClaims = chunkManager.getPlayerLimit(targetUUID, defaultMax);
+                        if (maxClaims > 0 && chunkManager.getPlayerChunkCount(targetUUID) + groupChunks > maxClaims) {
+                            player.sendMessage(ChatColor.RED + targetName + " cannot accept this claim because they would exceed their chunk limit (" + maxClaims + ").");
+                            gui.openClaims(player);
+                            return;
+                        }
+
+                        ChunkManager.TransferResult transfer = chunkManager.transferClaimWithResult(player.getUniqueId(), targetUUID, canonicalClaim);
+                        if (transfer.chunksTransferred() > 0) {
                             chunkManager.saveData();
-                            Player targetOnline = Bukkit.getPlayer(targetUUID);
-                            String targetName = targetOnline != null ? targetOnline.getName() : offlineTarget.getName();
+                            String finalName = transfer.finalClaimName();
                             player.sendMessage(messages.getFor(player.getUniqueId(), "transfer-success",
-                                    "name", sh.claimName, "player", targetName));
+                                    "name", finalName, "player", targetName));
+                            if (targetOnline != null) {
+                                targetOnline.sendMessage(ChatColor.GREEN + "You have received ownership of claim group '" + finalName + "' (" + transfer.chunksTransferred() + " chunks) from " + player.getName() + "!");
+                            }
+                        } else {
+                            player.sendMessage(ChatColor.RED + "Claim transfer was cancelled.");
                         }
                     }
                 }
