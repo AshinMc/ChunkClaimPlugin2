@@ -598,14 +598,39 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
-     * Prevents players from breaking hanging entities (item frames, paintings) in claimed chunks.
+     * Prevents explosions and non-player entities (mobs, projectiles) from popping hanging entities
+     * (item frames, glow item frames, paintings, leash hitches) off walls inside claimed chunks.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHangingBreakGeneral(org.bukkit.event.hanging.HangingBreakEvent event) {
+        if (event.getCause() != org.bukkit.event.hanging.HangingBreakEvent.RemoveCause.EXPLOSION) {
+            return;
+        }
+        Chunk chunk = event.getEntity().getLocation().getChunk();
+        if (chunkManager.isChunkClaimed(chunk)
+                && (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS)
+                || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_GRIEFING))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Prevents players and non-trusted entities/projectiles from breaking hanging entities (item frames, paintings) in claimed chunks.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHangingBreak(HangingBreakByEntityEvent event) {
-        Player player = resolveAttacker(event.getRemover());
-        if (player == null) return;
-
         Chunk chunk = event.getEntity().getLocation().getChunk();
+        Player player = resolveAttacker(event.getRemover());
+        if (player == null) {
+            if (chunkManager.isChunkClaimed(chunk)
+                    && (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_EXPLOSIONS)
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_GRIEFING)
+                    || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_PROTECTION))) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
         if (canModifyChunk(player, chunk)) return;
 
         event.setCancelled(true);
@@ -722,15 +747,22 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
-     * Removes claimed-chunk blocks from entity explosion damage lists when explosions flag is enabled.
-     * Covers: creepers, wither, ghast fireballs, etc.
+     * Removes claimed-chunk blocks from entity explosion damage lists when explosions flag
+     * (or mob-griefing flag for living/monster explosions) is enabled.
+     * Covers: creepers, wither, ghast fireballs, TNT, etc.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        // Only filter if explosions flag is enabled on claimed chunks
-        event.blockList().removeIf(block -> 
-            chunkManager.isChunkClaimed(block.getChunk()) && 
-            chunkManager.isChunkFlagEnabled(block.getChunk(), ChunkManager.FLAG_EXPLOSIONS));
+        Entity exploder = event.getEntity();
+        boolean isMobExplosion = exploder instanceof LivingEntity
+                || exploder instanceof org.bukkit.entity.Fireball
+                || exploder instanceof org.bukkit.entity.WitherSkull;
+        event.blockList().removeIf(block -> {
+            Chunk c = block.getChunk();
+            if (!chunkManager.isChunkClaimed(c)) return false;
+            return chunkManager.isChunkFlagEnabled(c, ChunkManager.FLAG_EXPLOSIONS)
+                    || (isMobExplosion && chunkManager.isChunkFlagEnabled(c, ChunkManager.FLAG_MOB_GRIEFING));
+        });
     }
 
     /**

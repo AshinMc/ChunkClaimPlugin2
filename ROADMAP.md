@@ -67,6 +67,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. `config.yml` documents `mob-griefing` as preventing Creeper explosions, yet `onEntityExplode` only checks `FLAG_EXPLOSIONS` and ignores `FLAG_MOB_GRIEFING` for living/monster explosions (`Creeper`, `Wither`, `WitherSkull`, `Fireball`).
   2. `onHangingBreak` only listens to `HangingBreakByEntityEvent` for `Player` removers. Explosions (`RemoveCause.EXPLOSION`) and mob projectiles still pop Item Frames, Glow Item Frames, Paintings, and Leash Hitches off walls inside claims.
 - **Task:** Check `FLAG_MOB_GRIEFING` for mob-caused explosions in `onEntityExplode`, and register `HangingBreakEvent` to protect hanging entities from explosions and non-trusted entity breaks.
+- **Status:** ✅ **FIXED** — Updated `onEntityExplode` to also honor `FLAG_MOB_GRIEFING` for `LivingEntity`/`Fireball`/`WitherSkull` explosions, added `onHangingBreakGeneral(HangingBreakEvent)` for explosion breaks, and protected hanging entities from non-player removers in `onHangingBreak`.
 
 ### 9. Mob & TNT-Minecart Explosions Killing Claimed Animals, Villagers & Armor Stands
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 246–270, 833–857)
