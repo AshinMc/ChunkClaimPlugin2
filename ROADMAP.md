@@ -1,6 +1,6 @@
 # Current Issues & Engineering Roadmap (Target: v0.9.0)
 
-This document lists the **32 open bugs, security/grief bypasses, economy loopholes, Spigot/Paper compatibility issues, and code quality issues** identified in the v0.8.5 codebase audit, scheduled to be fixed for **v0.9.0**.
+This document lists the **41 open bugs, security/grief bypasses, economy loopholes, Spigot/Paper compatibility issues, code quality issues, and user-requested features** identified in the v0.8.5 codebase audit, scheduled for **v0.9.0**.
 
 ---
 
@@ -223,3 +223,86 @@ This document lists the **32 open bugs, security/grief bypasses, economy loophol
   1. `org.bukkit.Sound` became an `interface` in Spigot/Paper 1.21.3+; direct enum constant access relies on runtime bytecode rewriting and silently drops sounds via `catch (Throwable)` if compatibility fails.
   2. `PlayerMoveListener.sendActionBar()` relies on `player.spigot()` / Bungee `ChatMessageType`, which is unavailable on pure CraftBukkit (spamming chat instead).
 - **Task:** Route GUI/teleport/trade sounds through a shared string/registry-safe helper (`playSound(loc, "minecraft:...", ...)`), and ensure action-bar delivery works cleanly across Spigot and Paper.
+
+---
+
+## 6. Additional Bugs Found in Deep Audit
+
+### 33. `config.yml` Line 79 Missing Space Before `#` (`interact-stonecutter`)
+- **Files:**
+  - `src/main/resources/config.yml` (line 79)
+  - `src/main/java/org/ashin/chunkClaimPlugin2/config/ConfigMigrator.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java`
+- **Issue:** `interact-stonecutter: true# Lock workbenches, anvils, and utility blocks` lacks whitespace before `#`, causing SnakeYAML to parse it as a string `"true# ..."` and `getBoolean(...)` to return `false` by default (leaving crafting tables, anvils, and stonecutters unprotected).
+- **Task:** Add a space before `#` in `config.yml`, bump `config-version` to `3`, normalize `"true#..."` strings during migration, and handle them defensively in `ChunkManager.reloadConfigCache()`.
+
+### 34. Case-Insensitive Claim Name Split Bug in `/chunkexpand` & Commands
+- **Files:**
+  - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkExpandCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkSettingsCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ClaimTradeCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/UnclaimChunkCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkTeleportCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/VisualizeChunkCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/PlayerMoveListener.java`
+- **Issue:** Expanding `"Base"` using `/chunkexpand base` stores `"base"` on the new chunk, creating duplicate case-variant entries in claim lists and triggering spurious greeting transitions when walking across chunks in the same group.
+- **Task:** Add `ChunkManager.resolveCanonicalClaimName(UUID, String)`, apply it across commands, deduplicate `getPlayerClaimNames` case-insensitively, and compare claim names case-insensitively in `PlayerMoveListener`.
+
+### 35. WorldGuard Soft-Depend Crash When Installed but Disabled
+- **Files:**
+  - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/handlers/WG7WorldGuardBridge.java`
+- **Issue:** `ChunkManager` checks `getPlugin("WorldGuard") != null` instead of `isPluginEnabled("WorldGuard")`, and `WG7WorldGuardBridge.canClaimChunk(...)` has no defensive guard if WorldGuard fails to initialize or throws at runtime.
+- **Task:** Check `isPluginEnabled("WorldGuard")` with fallback to `NoopWorldGuardBridge`, and wrap `WG7WorldGuardBridge.canClaimChunk(...)` in defensive null/`try-catch` guards.
+
+### 36. Splash & Lingering Potion PvP / Animal Grief Bypass
+- **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
+- **Issue:** `PotionSplashEvent` and `LingeringPotionSplashEvent` are not handled, allowing visitors to bypass `block-pvp` and `mob-protection` using splash/lingering potions of Harming, Poison, Weakness, Slowness, etc.
+- **Task:** Register both events and neutralize harmful potion intensities/clouds against protected players and non-hostile entities.
+
+### 37. Cross-Border Multi-Block Placement Bypass (`BlockMultiPlaceEvent`)
+- **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
+- **Issue:** `onBlockPlace` only checks `event.getBlock().getChunk()`, allowing beds or double-height blocks placed at a chunk border to place their second half inside a neighboring claimed chunk.
+- **Task:** In `onBlockPlace`, also validate every `BlockState` chunk in `BlockMultiPlaceEvent#getReplacedBlockStates()`.
+
+### 38. Missing `ccp.admin.unclaim` Handling, Claim-Name Tab Completion & Persistence Warning Logs
+- **Files:**
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkAdminCommand.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/commands/ClaimNameTabCompleter.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/ChunkClaimPlugin2.java`
+  - `src/main/resources/plugin.yml`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/managers/MessageManager.java`
+- **Issue:** Senders with `ccp.admin.unclaim` cannot run `/chunkadmin unclaim`/`unclaimplayer` without full `chunkclaim.admin`; `/unclaimchunk`, `/chunkexpand`, `/chunktp`, and `/visualizechunk` lack claim-name tab completion; `plugin.yml` usages are outdated; and `MessageManager` silently swallows `IOException` on `playerdata.yml` saves.
+- **Task:** Allow `ccp.admin.unclaim` on unclaim subcommands, add `ClaimNameTabCompleter`, update `plugin.yml` usages, and log warnings when `playerdata.yml` fails to save.
+
+---
+
+## 7. User-Requested Features for v0.9.0
+
+### 39. Expanded PlaceholderAPI Suite
+- **Files:**
+  - `src/main/java/org/ashin/chunkClaimPlugin2/placeholders/ChunkClaimExpansion.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/ChunkClaimPlugin2.java`
+- **Task:** Inject `EconomyManager` into `ChunkClaimExpansion` and add aliases (`%ccp_chunks%`, `%ccp_chunkname%`, `%ccp_chunkowner%`), owner UUID (`%ccp_chunk_owner_uuid%` / `%ccp_chunkowner_uuid%`), underscore-safe world totals (`%ccp_<world>_totalchunks%`, `%ccp_total_chunks_<world>%`), per-player world totals (`%ccp_chunks_<world>%`, `%ccp_<world>_chunks%`), `%ccp_remaining_claims%`, `%ccp_next_cost%`, `%ccp_next_cost_formatted%`, `%ccp_can_afford%`, and `%ccp_can_claim_here%`, backed by `O(1)` indexes in `ChunkManager`.
+
+### 40. Wilderness Protection ("Plot Mode")
+- **Files:**
+  - `src/main/resources/config.yml`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/config/ConfigMigrator.java`
+  - `src/main/resources/plugin.yml`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
+  - `src/main/resources/lang/messages_*.yml` (all 7 locales)
+- **Task:** Add `wilderness-protection` configuration (disabled by default, per-world scoping, break/place/interact/buckets/explosions/outward-spread flags), `ccp.wilderness.build` (`default: op`) permission, outward claim-to-wilderness spread blocking, and localized wilderness denial messages.
+
+### 41. Native Paper 1.21.6+ Dialog UI Adapter & Pre-Checked GUI Claim Button
+- **Files:**
+  - `src/main/resources/config.yml`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/config/ConfigMigrator.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/input/TextInputService.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/input/PaperDialogInputService.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/gui/SettingsGUI.java`
+  - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java`
+  - `src/main/resources/lang/messages_*.yml` (all 7 locales)
+- **Task:** Add `ui.input-mode: AUTO` config, a reflective Paper 1.21.6+ Dialog API adapter with seamless thread-safe chat fallback, and a "Claim Current Chunk" button in `/chunksettings` that runs all pre-flight checks (claimed, disabled world, limit, WorldGuard, affordability) before opening the naming prompt.
