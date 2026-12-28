@@ -350,12 +350,17 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        chunkManager.transferClaim(player.getUniqueId(), target.getUniqueId(), claimName);
+        ChunkManager.TransferResult transfer = chunkManager.transferClaimWithResult(player.getUniqueId(), target.getUniqueId(), claimName);
+        if (transfer.chunksTransferred() <= 0) {
+            player.sendMessage(ChatColor.RED + "Claim transfer was cancelled.");
+            return;
+        }
         chunkManager.setClaimPrice(player.getUniqueId(), claimName, null);
         chunkManager.saveData();
 
-        player.sendMessage(messages.getFor(player.getUniqueId(), "transfer-success", "name", claimName, "player", target.getName()));
-        target.sendMessage(ChatColor.GREEN + "You have received ownership of claim group '" + claimName + "' (" + groupChunks + " chunks) from " + player.getName() + "!");
+        String finalName = transfer.finalClaimName();
+        player.sendMessage(messages.getFor(player.getUniqueId(), "transfer-success", "name", finalName, "player", target.getName()));
+        target.sendMessage(ChatColor.GREEN + "You have received ownership of claim group '" + finalName + "' (" + transfer.chunksTransferred() + " chunks) from " + player.getName() + "!");
     }
 
     private void handleTeleport(Player player, String label, String[] args) {

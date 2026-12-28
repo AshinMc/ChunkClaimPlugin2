@@ -294,22 +294,57 @@ public class ChunkManager {
         return renamed;
     }
 
+    public record TransferResult(int chunksTransferred, String finalClaimName) {}
+
+    /**
+     * Computes a unique claim name for newOwner when transferring a claim group so it never
+     * collides with or merges into an existing claim group owned by newOwner.
+     */
+    public String resolveUniqueTransferName(UUID newOwner, String desiredName) {
+        String base = (desiredName != null && !desiredName.isBlank()) ? desiredName : "Claim";
+        if (!hasClaimName(newOwner, base)) {
+            return base;
+        }
+        int suffix = 2;
+        while (true) {
+            String suffixStr = "_" + suffix;
+            int maxBaseLen = Math.max(1, MAX_CLAIM_NAME_LENGTH - suffixStr.length());
+            String trimmedBase = base.length() > maxBaseLen ? base.substring(0, maxBaseLen) : base;
+            String candidate = trimmedBase + suffixStr;
+            if (!hasClaimName(newOwner, candidate)) {
+                return candidate;
+            }
+            suffix++;
+        }
+    }
+
     /**
      * Transfer a named claim group from one owner to another.
      * @return number of chunks transferred
      */
     public int transferClaim(UUID oldOwner, UUID newOwner, String claimName) {
-        if (oldOwner.equals(newOwner)) return 0;
-        org.ashin.chunkClaimPlugin2.api.events.ChunkTransferEvent event = new org.ashin.chunkClaimPlugin2.api.events.ChunkTransferEvent(oldOwner, newOwner, claimName);
-        plugin.getServer().getPluginManager().callEvent(event);
-        if (event.isCancelled()) return 0;
+        return transferClaimWithResult(oldOwner, newOwner, claimName).chunksTransferred();
+    }
 
+    /**
+     * Transfers a named claim group from one owner to another without merging into
+     * any existing claim of the same name owned by newOwner.
+     */
+    public TransferResult transferClaimWithResult(UUID oldOwner, UUID newOwner, String claimName) {
+        if (oldOwner.equals(newOwner)) return new TransferResult(0, claimName);
+        String canonicalOld = resolveCanonicalClaimName(oldOwner, claimName);
+        org.ashin.chunkClaimPlugin2.api.events.ChunkTransferEvent event = new org.ashin.chunkClaimPlugin2.api.events.ChunkTransferEvent(oldOwner, newOwner, canonicalOld);
+        plugin.getServer().getPluginManager().callEvent(event);
+        if (event.isCancelled()) return new TransferResult(0, canonicalOld);
+
+        String finalName = resolveUniqueTransferName(newOwner, canonicalOld);
         int transferred = 0;
         for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
             if (entry.getValue().equals(oldOwner)) {
                 String n = chunkNames.getOrDefault(entry.getKey(), "world");
-                if (n.equalsIgnoreCase(claimName)) {
+                if (n.equalsIgnoreCase(canonicalOld)) {
                     entry.setValue(newOwner);
+                    chunkNames.put(entry.getKey(), finalName);
                     // Traded/transferred claims carry zero server refund value to prevent refund arbitrage
                     chunkPaidCosts.put(entry.getKey(), 0.0);
                     String worldName = extractWorldFromKey(entry.getKey());
@@ -323,18 +358,18 @@ public class ChunkManager {
         }
 
         if (transferred > 0) {
-            String oldKey = trustKey(oldOwner, claimName);
-            String newKey = trustKey(newOwner, claimName);
+            String oldKey = trustKey(oldOwner, canonicalOld);
+            String newKey = trustKey(newOwner, finalName);
 
             // Clear seller's trusted players upon ownership transfer so friends do not retain access
             trustedPlayers.remove(oldKey);
             if (claimFlags.containsKey(oldKey)) {
                 claimFlags.put(newKey, claimFlags.remove(oldKey));
             }
+            // Only remove the seller's listing; never touch any existing listing belonging to newOwner
             claimPrices.remove(oldKey);
-            claimPrices.remove(newKey);
         }
-        return transferred;
+        return new TransferResult(transferred, finalName);
     }
 
     /**

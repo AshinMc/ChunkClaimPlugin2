@@ -24,6 +24,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. `ClaimTradeCommand.handleBuy()` withdraws from the buyer and deposits to the seller **before** calling `chunkManager.transferClaim(...)`. If `ChunkTransferEvent` is cancelled by an external plugin (or `transferred == 0`), the buyer loses money and receives 0 chunks.
   2. If the buyer/recipient already owns a claim group with the same `claimName`, `transferClaim()` merges the transferred chunks into the buyer's existing group, overwrites the buyer's existing `claimFlags` with the seller's flags, removes the buyer's sale listing (`claimPrices.remove(newKey)`), and exposes the new chunks to the buyer's existing trusted players.
 - **Task:** Transfer ownership (or verify non-cancelled `ChunkTransferEvent`) before finalizing/depositing payment (refunding buyer on cancellation), and prevent or disambiguate claim name collisions on transfer/purchase.
+- **Status:** ✅ **FIXED** — Added `ChunkManager.transferClaimWithResult(...)` with `resolveUniqueTransferName(...)` to auto-disambiguate colliding names without merging flags/deleting recipient listings; updated `ClaimTradeCommand.handleBuy()` to verify transfer success before paying the seller (refunding buyer on cancellation); and updated `ChunkSettingsCommand.handleTransfer()`.
 
 ### 4. `NaN` and `Infinity` Price Exploit in `/claimtrade sell` & Chat Sell Prompt
 - **Files:**

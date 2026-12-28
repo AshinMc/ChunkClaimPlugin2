@@ -267,26 +267,36 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        // Execute payment
+        // Execute payment withdrawal first, then transfer BEFORE depositing to seller
         boolean paid = economyManager.getProvider().withdraw(player, price);
         if (!paid) {
             player.sendMessage(messages.getFor(player.getUniqueId(), "claim-payment-failed"));
             return;
         }
 
+        ChunkManager.TransferResult transfer = chunkManager.transferClaimWithResult(sellerUUID, player.getUniqueId(), claimName);
+        int transferred = transfer.chunksTransferred();
+        if (transferred <= 0) {
+            // Transfer cancelled or failed (e.g. ChunkTransferEvent cancelled) - refund buyer immediately
+            economyManager.getProvider().deposit(player, price);
+            player.sendMessage(ChatColor.RED + "Claim transfer was cancelled. Your payment has been refunded.");
+            return;
+        }
+
         OfflinePlayer seller = Bukkit.getOfflinePlayer(sellerUUID);
         economyManager.getProvider().deposit(seller, price);
-
-        // Transfer claim
-        int transferred = chunkManager.transferClaim(sellerUUID, player.getUniqueId(), claimName);
         chunkManager.setClaimPrice(sellerUUID, claimName, null);
         chunkManager.saveData();
 
         String formattedPrice = economyManager.getProvider().format(price);
-        String sellerName = seller.getName() != null ? seller.getName() : "Previous Owner";
+        String sellerName = resolveOwnerName(sellerUUID, "Previous Owner");
+        String finalName = transfer.finalClaimName();
 
         player.sendMessage(messages.getFor(player.getUniqueId(), "claim-buy-success",
-                "name", claimName, "count", String.valueOf(transferred), "price", formattedPrice, "seller", sellerName));
+                "name", finalName, "count", String.valueOf(transferred), "price", formattedPrice, "seller", sellerName));
+        if (!finalName.equalsIgnoreCase(claimName)) {
+            player.sendMessage(ChatColor.YELLOW + "Renamed to '" + finalName + "' to avoid colliding with your existing claim named '" + claimName + "'.");
+        }
 
         try {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
