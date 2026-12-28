@@ -16,17 +16,27 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class VisualizeChunkCommand implements CommandExecutor {
     private final JavaPlugin plugin;
     private final ChunkManager chunkManager;
     private final MessageManager messages;
 
-    private final Map<UUID, BukkitTask> activeVisualizations = new HashMap<>();
+    private final Map<UUID, BukkitTask> activeVisualizations = new ConcurrentHashMap<>();
+
+    public void stopAll() {
+        for (BukkitTask task : activeVisualizations.values()) {
+            try {
+                task.cancel();
+            } catch (Throwable ignored) {
+            }
+        }
+        activeVisualizations.clear();
+    }
 
     public VisualizeChunkCommand(JavaPlugin plugin, ChunkManager chunkManager, MessageManager messages) {
         this.plugin = plugin;
@@ -167,6 +177,19 @@ public class VisualizeChunkCommand implements CommandExecutor {
         int maxY = Math.min(minY + particleHeight, worldMaxY);
         double eyeY = playerY + 1.5;
 
+        // Resolve player's particle once per tick rather than on every coordinate step
+        String particleName = messages.getPlayerParticle(player.getUniqueId());
+        if (particleName == null || particleName.isEmpty()) {
+            particleName = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
+                    .getNonBlankString(plugin.getConfig(), "visualization.particle-type", "FLAME");
+        }
+        Particle particle = org.ashin.chunkClaimPlugin2.gui.AdminSettingsGUI.resolveParticle(particleName);
+        String pName = particle.name();
+        Particle.DustOptions dustOptions = (pName.equals("DUST") || pName.equals("REDSTONE"))
+                ? new Particle.DustOptions(org.bukkit.Color.RED, 1.0f)
+                : null;
+        World world = player.getWorld();
+
         for (ChunkData cd : chunks) {
             if (!currentWorld.equals(cd.getWorld())) continue;
             int cx = cd.getX();
@@ -182,45 +205,38 @@ public class VisualizeChunkCommand implements CommandExecutor {
             boolean hasEast = groupCoords.contains((cx + 1) + ":" + cz);
 
             if (!hasNorth) {
-                for (double x = minX; x <= maxX; x += particleSpacing) spawnParticle(player, x, eyeY, minZ);
+                for (double x = minX; x <= maxX; x += particleSpacing) spawnParticle(player, world, particle, dustOptions, x, eyeY, minZ);
             }
             if (!hasSouth) {
-                for (double x = minX; x <= maxX; x += particleSpacing) spawnParticle(player, x, eyeY, maxZ);
+                for (double x = minX; x <= maxX; x += particleSpacing) spawnParticle(player, world, particle, dustOptions, x, eyeY, maxZ);
             }
             if (!hasWest) {
-                for (double z = minZ; z <= maxZ; z += particleSpacing) spawnParticle(player, minX, eyeY, z);
+                for (double z = minZ; z <= maxZ; z += particleSpacing) spawnParticle(player, world, particle, dustOptions, minX, eyeY, z);
             }
             if (!hasEast) {
-                for (double z = minZ; z <= maxZ; z += particleSpacing) spawnParticle(player, maxX, eyeY, z);
+                for (double z = minZ; z <= maxZ; z += particleSpacing) spawnParticle(player, world, particle, dustOptions, maxX, eyeY, z);
             }
 
             // Vertical corner pillars only at outer corners
-            if (!hasNorth || !hasWest) drawVerticalPillar(player, minX, minZ, minY, maxY, particleSpacing);
-            if (!hasNorth || !hasEast) drawVerticalPillar(player, maxX, minZ, minY, maxY, particleSpacing);
-            if (!hasSouth || !hasWest) drawVerticalPillar(player, minX, maxZ, minY, maxY, particleSpacing);
-            if (!hasSouth || !hasEast) drawVerticalPillar(player, maxX, maxZ, minY, maxY, particleSpacing);
+            if (!hasNorth || !hasWest) drawVerticalPillar(player, world, particle, dustOptions, minX, minZ, minY, maxY, particleSpacing);
+            if (!hasNorth || !hasEast) drawVerticalPillar(player, world, particle, dustOptions, maxX, minZ, minY, maxY, particleSpacing);
+            if (!hasSouth || !hasWest) drawVerticalPillar(player, world, particle, dustOptions, minX, maxZ, minY, maxY, particleSpacing);
+            if (!hasSouth || !hasEast) drawVerticalPillar(player, world, particle, dustOptions, maxX, maxZ, minY, maxY, particleSpacing);
         }
     }
 
-    private void drawVerticalPillar(Player player, double x, double z, int minY, int maxY, double spacing) {
+    private void drawVerticalPillar(Player player, World world, Particle particle, Particle.DustOptions dustOptions,
+                                    double x, double z, int minY, int maxY, double spacing) {
         for (double y = minY; y <= maxY; y += spacing) {
-            spawnParticle(player, x, y, z);
+            spawnParticle(player, world, particle, dustOptions, x, y, z);
         }
     }
 
-    private void spawnParticle(Player player, double x, double y, double z) {
-        Location location = new Location(player.getWorld(), x, y, z);
-        // Use per-player particle, falling back to server config, then FLAME
-        String particleName = messages.getPlayerParticle(player.getUniqueId());
-        if (particleName == null || particleName.isEmpty()) {
-            particleName = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
-                    .getNonBlankString(plugin.getConfig(), "visualization.particle-type", "FLAME");
-        }
-        Particle particle = org.ashin.chunkClaimPlugin2.gui.AdminSettingsGUI.resolveParticle(particleName);
-        String name = particle.name();
-        if (name.equals("DUST") || name.equals("REDSTONE")) {
-            player.spawnParticle(particle, location, 1, 0, 0, 0, 0,
-                    new Particle.DustOptions(org.bukkit.Color.RED, 1.0f));
+    private void spawnParticle(Player player, World world, Particle particle, Particle.DustOptions dustOptions,
+                               double x, double y, double z) {
+        Location location = new Location(world, x, y, z);
+        if (dustOptions != null) {
+            player.spawnParticle(particle, location, 1, 0, 0, 0, 0, dustOptions);
         } else {
             player.spawnParticle(particle, location, 1, 0, 0, 0, 0);
         }

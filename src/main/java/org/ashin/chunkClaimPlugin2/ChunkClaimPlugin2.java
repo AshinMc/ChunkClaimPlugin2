@@ -17,6 +17,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
     private ChunkManager chunkManager;
     private MessageManager messageManager;
     private EconomyManager economyManager;
+    private VisualizeChunkCommand visualizeChunkCommand;
     private org.ashin.chunkClaimPlugin2.listeners.PlayerMoveListener playerMoveListener;
 
     public static ChunkClaimPlugin2 getInstance() {
@@ -100,6 +101,9 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (visualizeChunkCommand != null) {
+            visualizeChunkCommand.stopAll();
+        }
         // Save claimed chunks data cleanly and flush async writes
         if (chunkManager != null) {
             chunkManager.shutdown();
@@ -113,7 +117,8 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         getCommand("unclaimchunk").setExecutor(new UnclaimChunkCommand(this, chunkManager, messageManager, economyManager));
         getCommand("checkchunk").setExecutor(new CheckChunkCommand(chunkManager, messageManager));
         getCommand("infochunk").setExecutor(new InfoChunkCommand(chunkManager, messageManager));
-        getCommand("visualizechunk").setExecutor(new VisualizeChunkCommand(this, chunkManager, messageManager));
+        this.visualizeChunkCommand = new VisualizeChunkCommand(this, chunkManager, messageManager);
+        getCommand("visualizechunk").setExecutor(visualizeChunkCommand);
         getCommand("chunkexpand").setExecutor(new ChunkExpandCommand(this, chunkManager, messageManager, economyManager));
 
         // Marketplace command

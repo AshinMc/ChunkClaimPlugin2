@@ -146,6 +146,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/commands/VisualizeChunkCommand.java` (lines 29, 184–227)
 - **Issue:** `spawnParticle()` resolves `messages.getPlayerParticle()`, `ConfigMigrator.getNonBlankString()`, and `AdminSettingsGUI.resolveParticle()` on every single particle step (hundreds of times per tick), and `activeVisualizations` uses a plain `HashMap` without cleanup on disable.
 - **Task:** Resolve the player's `Particle` once per visualization tick before iterating coordinates, and switch `activeVisualizations` to `ConcurrentHashMap`.
+- **Status:** ✅ **FIXED** — Resolved `Particle` and `DustOptions` once per tick inside `visualizeChunkGroupPerimeter(...)`, switched `activeVisualizations` to `ConcurrentHashMap`, and added `stopAll()` called from `ChunkClaimPlugin2.onDisable()`.
 
 ### 20. Blocking `Bukkit.getOfflinePlayer(String)` Still Present in `ChunkSettingsCommand.handleTrust`
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkSettingsCommand.java` (line 212)
