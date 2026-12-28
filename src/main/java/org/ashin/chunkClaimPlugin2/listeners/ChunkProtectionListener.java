@@ -87,6 +87,30 @@ public class ChunkProtectionListener implements Listener {
         checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-break");
     }
 
+    /**
+     * Prevents dispensers outside a claim from dispensing liquids, TNT, vehicles, shulker boxes,
+     * or bone meal across chunk borders into a protected claim owned by someone else.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBlockDispense(org.bukkit.event.block.BlockDispenseEvent event) {
+        org.bukkit.block.Block dispenser = event.getBlock();
+        if (!(dispenser.getBlockData() instanceof org.bukkit.block.data.Directional directional)) {
+            return;
+        }
+        org.bukkit.block.Block target = dispenser.getRelative(directional.getFacing());
+        if ((dispenser.getX() >> 4) == (target.getX() >> 4) && (dispenser.getZ() >> 4) == (target.getZ() >> 4)) {
+            return;
+        }
+        UUID targetOwner = chunkManager.getChunkOwner(target.getChunk());
+        if (targetOwner == null) {
+            return;
+        }
+        UUID sourceOwner = chunkManager.getChunkOwner(dispenser.getChunk());
+        if (!targetOwner.equals(sourceOwner)) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockFromTo(BlockFromToEvent event) {
         org.bukkit.block.Block from = event.getBlock();

@@ -59,6 +59,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
 - **Issue:** `BlockDispenseEvent` is not handled. Dispensers placed in the wilderness facing into a claim can dispense water/lava/powder snow buckets directly inside the claim, fire primed TNT, or place boats/minecarts/shulker boxes across the border.
 - **Task:** Register `BlockDispenseEvent`, compute the target block `block.getRelative(facing)`, and cancel if the target chunk is claimed and does not share the dispenser chunk's owner.
+- **Status:** ✅ **FIXED** — Registered `onBlockDispense(BlockDispenseEvent)` in `ChunkProtectionListener` blocking cross-border dispensing into claimed chunks owned by a different player.
 
 ### 8. Creeper/Wither Explosion Flag Mismatch & Hanging Entity Explosion Destruction
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 527–539, 652–670)
