@@ -86,7 +86,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
 
         // Register PlaceholderAPI expansion if available
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            new org.ashin.chunkClaimPlugin2.placeholders.ChunkClaimExpansion(this, chunkManager).register();
+            new org.ashin.chunkClaimPlugin2.placeholders.ChunkClaimExpansion(this, chunkManager, economyManager).register();
             getLogger().info("Hooked into PlaceholderAPI successfully!");
         }
 

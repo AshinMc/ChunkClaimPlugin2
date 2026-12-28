@@ -323,6 +323,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/placeholders/ChunkClaimExpansion.java`
   - `src/main/java/org/ashin/chunkClaimPlugin2/ChunkClaimPlugin2.java`
 - **Task:** Inject `EconomyManager` into `ChunkClaimExpansion` and add aliases (`%ccp_chunks%`, `%ccp_chunkname%`, `%ccp_chunkowner%`), owner UUID (`%ccp_chunk_owner_uuid%` / `%ccp_chunkowner_uuid%`), underscore-safe world totals (`%ccp_<world>_totalchunks%`, `%ccp_total_chunks_<world>%`), per-player world totals (`%ccp_chunks_<world>%`, `%ccp_<world>_chunks%`), `%ccp_remaining_claims%`, `%ccp_next_cost%`, `%ccp_next_cost_formatted%`, `%ccp_can_afford%`, and `%ccp_can_claim_here%`, backed by `O(1)` indexes in `ChunkManager`.
+- **Status:** ✅ **IMPLEMENTED** — Injected `EconomyManager` into `ChunkClaimExpansion` and implemented all requested aliases, owner UUID, underscore-safe world & per-player world counters, remaining claims, next chunk cost (raw & formatted), `can_afford`, and `can_claim_here` backed by `O(1)` `ChunkManager` indexes.
 
 ### 40. Wilderness Protection ("Plot Mode")
 - **Files:**
