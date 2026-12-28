@@ -152,6 +152,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/commands/ChunkSettingsCommand.java` (line 212)
 - **Issue:** `handleTrust()` still calls `Bukkit.getOfflinePlayer(targetPlayerName)` directly, allowing players to trigger blocking 2–5s Mojang API HTTP requests on the main thread with `/chunksettings trust <claim> <unknownName>`.
 - **Task:** Replace with a local cached offline player lookup (`resolveCachedOfflinePlayer`) matching `ChunkAdminCommand`.
+- **Status:** ✅ **FIXED** — Replaced blocking `Bukkit.getOfflinePlayer(targetPlayerName)` in `ChunkSettingsCommand.handleTrust()` with local `resolveCachedOfflinePlayer(name)`.
 
 ---
 

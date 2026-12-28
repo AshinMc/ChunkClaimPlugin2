@@ -204,22 +204,13 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
         }
         claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
-        Player target = Bukkit.getPlayerExact(targetPlayerName);
-        UUID targetUUID;
-        String targetName;
-        if (target != null) {
-            targetUUID = target.getUniqueId();
-            targetName = target.getName();
-        } else {
-            OfflinePlayer off = Bukkit.getOfflinePlayer(targetPlayerName);
-            if (off.hasPlayedBefore() || off.isOnline()) {
-                targetUUID = off.getUniqueId();
-                targetName = off.getName() != null ? off.getName() : targetPlayerName;
-            } else {
-                player.sendMessage(ChatColor.RED + "Player '" + targetPlayerName + "' was not found.");
-                return;
-            }
+        OfflinePlayer off = resolveCachedOfflinePlayer(targetPlayerName);
+        if (off == null) {
+            player.sendMessage(ChatColor.RED + "Player '" + targetPlayerName + "' was not found.");
+            return;
         }
+        UUID targetUUID = off.getUniqueId();
+        String targetName = off.getName() != null ? off.getName() : targetPlayerName;
 
         if (targetUUID.equals(player.getUniqueId())) {
             player.sendMessage(ChatColor.RED + "You cannot trust or untrust yourself.");
@@ -466,5 +457,20 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
         }
 
         return Collections.emptyList();
+    }
+
+    private OfflinePlayer resolveCachedOfflinePlayer(String name) {
+        Player online = Bukkit.getPlayerExact(name);
+        if (online != null) {
+            return online;
+        }
+        for (OfflinePlayer offline : Bukkit.getOfflinePlayers()) {
+            String offlineName = offline.getName();
+            if (offlineName != null && offlineName.equalsIgnoreCase(name)
+                    && (offline.hasPlayedBefore() || offline.isOnline())) {
+                return offline;
+            }
+        }
+        return null;
     }
 }
