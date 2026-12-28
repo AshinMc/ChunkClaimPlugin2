@@ -122,8 +122,8 @@ public class MessageManager {
                 set.add(name.substring("messages_".length(), name.length() - 4));
             }
         }
-        // From jar (at least our known set)
-        for (String loc : new String[]{"en_US", "es_ES", "fr_FR", "zh_CN"}) {
+        // From jar (all 7 bundled locales)
+        for (String loc : new String[]{"en_US", "es_ES", "fr_FR", "zh_CN", "de_DE", "pt_BR", "ru_RU"}) {
             if (plugin.getResource("lang/messages_" + loc + ".yml") != null) {
                 set.add(loc);
             }

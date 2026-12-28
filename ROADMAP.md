@@ -195,6 +195,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. `MessageManager.getAvailableLocales()` omits `de_DE`, `pt_BR`, and `ru_RU` from its bundled JAR fallback array.
   2. `WorldGuardHandler.java` is dead unused code containing the legacy `__global__` bug and `e.printStackTrace()`.
 - **Task:** Include all 7 bundled locales in `MessageManager.getAvailableLocales()`, and delete the unused `WorldGuardHandler.java` class.
+- **Status:** ✅ **FIXED** — Updated `MessageManager.getAvailableLocales()` fallback array to include all 7 bundled locales (`en_US`, `es_ES`, `fr_FR`, `zh_CN`, `de_DE`, `pt_BR`, `ru_RU`) and removed dead `WorldGuardHandler.java`.
 
 ---
 
