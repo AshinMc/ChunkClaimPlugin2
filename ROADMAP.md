@@ -258,6 +258,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/handlers/WG7WorldGuardBridge.java`
 - **Issue:** `ChunkManager` checks `getPlugin("WorldGuard") != null` instead of `isPluginEnabled("WorldGuard")`, and `WG7WorldGuardBridge.canClaimChunk(...)` has no defensive guard if WorldGuard fails to initialize or throws at runtime.
 - **Task:** Check `isPluginEnabled("WorldGuard")` with fallback to `NoopWorldGuardBridge`, and wrap `WG7WorldGuardBridge.canClaimChunk(...)` in defensive null/`try-catch` guards.
+- **Status:** ✅ **FIXED** — Updated `ChunkManager` to check `isPluginEnabled("WorldGuard")` with `Throwable` fallback to `NoopWorldGuardBridge`, and guarded `WG7WorldGuardBridge.canClaimChunk(...)` against null instances and runtime errors.
 
 ### 36. Splash & Lingering Potion PvP / Animal Grief Bypass
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`

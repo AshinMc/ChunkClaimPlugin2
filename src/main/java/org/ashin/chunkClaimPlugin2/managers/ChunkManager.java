@@ -62,8 +62,16 @@ public class ChunkManager {
         this.plugin = plugin;
         this.dataFile = new File(plugin.getDataFolder(), "chunkclaims.yml");
         this.dataConfig = YamlConfiguration.loadConfiguration(dataFile);
-        boolean hasWG = plugin.getServer().getPluginManager().getPlugin("WorldGuard") != null;
-        this.worldGuardHandler = hasWG ? new WG7WorldGuardBridge() : new NoopWorldGuardBridge();
+        boolean hasWG = plugin.getServer().getPluginManager().isPluginEnabled("WorldGuard");
+        WorldGuardBridge wgBridge = new NoopWorldGuardBridge();
+        if (hasWG) {
+            try {
+                wgBridge = new WG7WorldGuardBridge();
+            } catch (Throwable t) {
+                plugin.getLogger().warning("WorldGuard detected but bridge failed to initialize (" + t.getMessage() + "). Disabling WorldGuard checks.");
+            }
+        }
+        this.worldGuardHandler = wgBridge;
         reloadConfigCache();
         loadData();
     }
