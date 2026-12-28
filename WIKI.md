@@ -468,6 +468,9 @@ Admins can cycle the greeting display mode directly inside the `/chunkadmin` GUI
 
 **Wilderness Protection ("Plot Mode")** lets you block building, breaking, buckets, explosions, and outward claim spread **outside** of claimed chunks—ideal for Creative plot servers where players should only build inside their own plots without needing a conflicting WorldGuard `__global__` build-deny region.
 
+- **Off (default):** *"Build anywhere, except other people's claims."*
+- **On (Plot Mode):** *"Build **only** inside your own claims (or claims you're trusted in) — wilderness is off-limits."*
+
 > [!TIP]
 > Unlike WorldGuard `__global__` regions, `wilderness-protection` **never blocks `/claimchunk`**. Players can walk into open wilderness, claim a plot, and immediately build inside it.
 
