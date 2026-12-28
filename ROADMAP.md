@@ -180,6 +180,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 461–467)
 - **Issue:** `onEntityMount` imports `org.spigotmc.event.entity.EntityMountEvent`, which moved to `org.bukkit.event.entity.EntityMountEvent` in 1.20.4 and was removed from `org.spigotmc` in newer Paper/Spigot builds. Because it sits inside `ChunkProtectionListener`, a missing class aborts `PluginManager.registerEvents(...)` with `NoClassDefFoundError` and disables **all** chunk protection listeners on startup.
 - **Task:** Isolate mount handling into a dedicated dynamic listener that binds whichever `EntityMountEvent` class exists (`org.bukkit.event.entity.EntityMountEvent` or `org.spigotmc.event.entity.EntityMountEvent`) via `PluginManager.registerEvent(...)`, alongside standard Bukkit `VehicleEnterEvent`.
+- **Status:** ✅ **FIXED** — Replaced direct `org.spigotmc.event.entity.EntityMountEvent` handler in `ChunkProtectionListener` with standard Bukkit `VehicleEnterEvent` and reflective `registerDynamicMountListener()` supporting both `org.bukkit.event.entity.EntityMountEvent` (1.20.4+) and `org.spigotmc.event.entity.EntityMountEvent` (1.19.4–1.20.2).
 
 ### 27. Async Thread-Safety Violations in `ChatRenameListener` (`AsyncPlayerChatEvent`)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChatRenameListener.java` (lines 29–89)

@@ -455,15 +455,67 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
-     * Prevents untrusted visitors from mounting claimed animals or vehicles.
+     * Prevents untrusted visitors from entering vehicles (boats, minecarts, horses, pigs) in claimed chunks.
+     * Uses standard Bukkit VehicleEnterEvent which exists across all Spigot/Paper versions.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onEntityMount(org.spigotmc.event.entity.EntityMountEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        if (event.getMount() instanceof Player) return;
-
-        Chunk chunk = event.getMount().getLocation().getChunk();
+    public void onVehicleEnter(org.bukkit.event.vehicle.VehicleEnterEvent event) {
+        if (!(event.getEntered() instanceof Player player)) return;
+        Chunk chunk = event.getVehicle().getLocation().getChunk();
         checkModifyOrCancel(player, chunk, event, "deny-interact");
+    }
+
+    /**
+     * Dynamically binds EntityMountEvent without a hard compile-time reference to
+     * org.spigotmc.event.entity.EntityMountEvent (moved to org.bukkit.event.entity in 1.20.4+
+     * and removed from org.spigotmc in newer Paper/Spigot builds).
+     */
+    @SuppressWarnings("unchecked")
+    public void registerDynamicMountListener() {
+        Class<? extends org.bukkit.event.Event> mountEventClass = null;
+        for (String className : new String[]{
+                "org.bukkit.event.entity.EntityMountEvent",
+                "org.spigotmc.event.entity.EntityMountEvent"
+        }) {
+            try {
+                Class<?> candidate = Class.forName(className);
+                if (org.bukkit.event.Event.class.isAssignableFrom(candidate)) {
+                    mountEventClass = (Class<? extends org.bukkit.event.Event>) candidate;
+                    break;
+                }
+            } catch (ClassNotFoundException ignored) {
+            }
+        }
+        if (mountEventClass == null) {
+            return;
+        }
+
+        final Class<? extends org.bukkit.event.Event> resolvedClass = mountEventClass;
+        final java.lang.reflect.Method getEntityMethod;
+        final java.lang.reflect.Method getMountMethod;
+        try {
+            getEntityMethod = resolvedClass.getMethod("getEntity");
+            getMountMethod = resolvedClass.getMethod("getMount");
+        } catch (NoSuchMethodException e) {
+            plugin.getLogger().warning("Could not bind EntityMountEvent methods: " + e.getMessage());
+            return;
+        }
+
+        org.bukkit.plugin.EventExecutor executor = (listener, event) -> {
+            if (!resolvedClass.isInstance(event) || !(event instanceof Cancellable cancellable)) return;
+            try {
+                Object entityObj = getEntityMethod.invoke(event);
+                Object mountObj = getMountMethod.invoke(event);
+                if (!(entityObj instanceof Player player) || !(mountObj instanceof Entity mount)) return;
+                if (mount instanceof Player) return;
+                Chunk chunk = mount.getLocation().getChunk();
+                checkModifyOrCancel(player, chunk, cancellable, "deny-interact");
+            } catch (ReflectiveOperationException ignored) {
+            }
+        };
+
+        plugin.getServer().getPluginManager().registerEvent(
+                resolvedClass, this, EventPriority.HIGH, executor, plugin, true);
     }
 
     /**
