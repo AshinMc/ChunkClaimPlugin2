@@ -1147,6 +1147,73 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
+     * Prevents player-thrown harmful splash potions from bypassing PvP or mob protection flags inside claims.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPotionSplash(org.bukkit.event.entity.PotionSplashEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player shooter)) return;
+        boolean hasHarmful = false;
+        for (org.bukkit.potion.PotionEffect effect : event.getEntity().getEffects()) {
+            if (isHarmfulPotionEffect(effect.getType())) {
+                hasHarmful = true;
+                break;
+            }
+        }
+        if (!hasHarmful) return;
+
+        for (LivingEntity affected : event.getAffectedEntities()) {
+            Chunk chunk = affected.getLocation().getChunk();
+            if (!chunkManager.isChunkClaimed(chunk)) continue;
+            if (affected instanceof Player victim) {
+                if (!victim.equals(shooter) && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_PVP)) {
+                    event.setIntensity(victim, 0.0);
+                }
+            } else if (!isHostileMob(affected)
+                    && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_PROTECTION)
+                    && !canModifyChunk(shooter, chunk)) {
+                event.setIntensity(affected, 0.0);
+            }
+        }
+    }
+
+    /**
+     * Prevents player-thrown harmful lingering potions from spawning clouds inside protected claims.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLingeringPotionSplash(org.bukkit.event.entity.LingeringPotionSplashEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player shooter)) return;
+        boolean hasHarmful = false;
+        for (org.bukkit.potion.PotionEffect effect : event.getEntity().getEffects()) {
+            if (isHarmfulPotionEffect(effect.getType())) {
+                hasHarmful = true;
+                break;
+            }
+        }
+        if (!hasHarmful) return;
+
+        Chunk chunk = event.getAreaEffectCloud().getLocation().getChunk();
+        if (!chunkManager.isChunkClaimed(chunk)) return;
+        if (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_PVP)
+                || (chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_MOB_PROTECTION)
+                && !canModifyChunk(shooter, chunk))) {
+            if (!canModifyChunk(shooter, chunk) || chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_PVP)) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    private boolean isHarmfulPotionEffect(org.bukkit.potion.PotionEffectType type) {
+        if (type == null) return false;
+        return switch (type.getName().toUpperCase()) {
+            case "HARM", "INSTANT_DAMAGE", "POISON", "WITHER", "WEAKNESS",
+                 "SLOW", "SLOWNESS", "BLINDNESS", "HUNGER", "LEVITATION",
+                 "DARKNESS", "UNLUCK", "SLOW_DIGGING", "MINING_FATIGUE",
+                 "CONFUSION", "NAUSEA", "INFESTED", "OOZING", "WEAVING", "WIND_CHARGED" -> true;
+            default -> false;
+        };
+    }
+
+    /**
      * Blocks indirect explosion damage from End Crystals, Respawn Anchors, Beds, TNT,
      * TNT Minecarts, Creepers, Withers, and Fireballs to players (when PvP protection is active)
      * and non-hostile entities / armor stands (when mob-protection, explosions, or mob-griefing is active).

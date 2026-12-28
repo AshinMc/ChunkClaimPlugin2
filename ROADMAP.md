@@ -284,6 +284,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
 - **Issue:** `PotionSplashEvent` and `LingeringPotionSplashEvent` are not handled, allowing visitors to bypass `block-pvp` and `mob-protection` using splash/lingering potions of Harming, Poison, Weakness, Slowness, etc.
 - **Task:** Register both events and neutralize harmful potion intensities/clouds against protected players and non-hostile entities.
+- **Status:** ✅ **FIXED** — Registered `onPotionSplash(PotionSplashEvent)` and `onLingeringPotionSplash(LingeringPotionSplashEvent)` in `ChunkProtectionListener` with `isHarmfulPotionEffect(...)` matching legacy and 1.20.5+ effect names.
 
 ### 37. Cross-Border Multi-Block Placement Bypass (`BlockMultiPlaceEvent`)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
