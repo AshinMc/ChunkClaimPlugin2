@@ -30,10 +30,7 @@ public class PlayerJoinLocaleListener implements Listener {
         if (chunkManager != null) {
             chunkManager.cachePlayerName(uuid, player.getName());
         }
-        // If player has no stored locale, initialize with server default
-        if (!messages.hasPlayerLocale(uuid)) {
-            messages.setPlayerLocale(uuid, messages.getServerDefaultLocale());
-        }
+        // Players without an explicit locale automatically fall back to serverDefaultLocale in MessageManager
 
         // Deliver any pending claim sale earnings from when the player was offline
         if (economyManager != null && economyManager.isEconomyEnabled()) {

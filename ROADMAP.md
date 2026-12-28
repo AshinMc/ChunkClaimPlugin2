@@ -140,6 +140,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/managers/MessageManager.java` (lines 135–147)
 - **Issue:** Writing `serverDefaultLocale` into `playerdata.yml` on first join triggers synchronous disk I/O on join and permanently pins players to the old default locale even if the server admin later changes `locale:` in `config.yml`.
 - **Task:** Stop writing `serverDefaultLocale` to `playerdata.yml` on join; only persist when a player explicitly selects a language via `/chunklang` or the GUI (`getPlayerLocale()` already falls back to `serverDefaultLocale`).
+- **Status:** ✅ **FIXED** — Removed synchronous first-join `setPlayerLocale(...)` disk write in `PlayerJoinLocaleListener` so players automatically follow server default locale updates until they explicitly pick a language.
 
 ### 19. Per-Particle Config & Enum Resolution Inside `VisualizeChunkCommand` Loop
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/commands/VisualizeChunkCommand.java` (lines 29, 184–227)
