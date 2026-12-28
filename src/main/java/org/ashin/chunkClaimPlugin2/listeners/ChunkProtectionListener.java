@@ -208,12 +208,10 @@ public class ChunkProtectionListener implements Listener {
             if (blockOwner != null && !blockOwner.equals(pistonOwner)) {
                 return true;
             }
-            if (isExtend) {
-                org.bukkit.block.Block dest = b.getRelative(direction);
-                UUID destOwner = chunkManager.getChunkOwner(dest.getChunk());
-                if (destOwner != null && !destOwner.equals(pistonOwner)) {
-                    return true;
-                }
+            org.bukkit.block.Block dest = b.getRelative(direction);
+            UUID destOwner = chunkManager.getChunkOwner(dest.getChunk());
+            if (destOwner != null && !destOwner.equals(pistonOwner)) {
+                return true;
             }
         }
         return false;

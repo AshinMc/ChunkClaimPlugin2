@@ -111,6 +111,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 121–148)
 - **Issue:** `shouldCancelPiston()` only checks destination blocks (`b.getRelative(direction)`) when `isExtend == true`. During `BlockPistonRetractEvent`, sticky pistons pulling slime/honey structures can pull blocks from the wilderness across the border **into** a claimed chunk.
 - **Task:** Also check `b.getRelative(direction)` (the retraction destination) when `isExtend == false`.
+- **Status:** ✅ **FIXED** — Removed the `if (isExtend)` guard around destination checks in `ChunkProtectionListener.shouldCancelPiston()` so sticky-piston slime/honey retractions cannot pull blocks across borders into claims.
 
 ---
 
