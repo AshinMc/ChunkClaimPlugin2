@@ -49,6 +49,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/economy/EconomyManager.java` (lines 106–112)
 - **Issue:** With `free-claims: 3`, a player can claim 3 free chunks (`paid-cost: 0.0`), claim a 4th paid chunk (`paid-cost: 10.0`), then unclaim the 3 free chunks (`$0` refund). Because their owned count drops back to `1 < 3`, they can claim 2 new free chunks while retaining `paid-cost: 10.0` on chunk #4, repeating to shift paid costs onto starter chunks.
 - **Task:** Track/adjust free-chunk allocation or deduct unearned free-tier resets when calculating refunds/costs so selective unclaiming of free chunks cannot be abused for infinite cost-shifting.
+- **Status:** ✅ **FIXED** — Clamped economy config bounds in `EconomyManager.reload()` (including refund 0–100%), added `ChunkManager.getPlayerPaidChunkCount(UUID)` and `EconomyManager.getClaimCost(currentOwnedChunks, ownedPaidChunks)` so unclaiming free chunks while holding paid chunks never resets the free starter tier.
 
 ---
 

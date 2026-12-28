@@ -39,10 +39,19 @@ public class EconomyManager {
     public void reload() {
         FileConfiguration config = plugin.getConfig();
         this.enabled = config.getBoolean("economy.enabled", false);
-        this.freeClaims = config.getInt("economy.free-claims", 0);
-        this.costPerChunk = config.getDouble("economy.cost-per-chunk", 0.0);
-        this.costIncreasePerChunk = config.getDouble("economy.cost-increase-per-chunk", 0.0);
-        this.refundPercentage = config.getDouble("economy.unclaim-refund-percentage", 0.0);
+        int rawFree = config.getInt("economy.free-claims", 0);
+        double rawCost = config.getDouble("economy.cost-per-chunk", 0.0);
+        double rawIncrease = config.getDouble("economy.cost-increase-per-chunk", 0.0);
+        double rawRefund = config.getDouble("economy.unclaim-refund-percentage", 0.0);
+
+        this.freeClaims = Math.max(0, rawFree);
+        this.costPerChunk = Double.isFinite(rawCost) ? Math.max(0.0, rawCost) : 0.0;
+        this.costIncreasePerChunk = Double.isFinite(rawIncrease) ? Math.max(0.0, rawIncrease) : 0.0;
+        this.refundPercentage = Double.isFinite(rawRefund) ? Math.max(0.0, Math.min(100.0, rawRefund)) : 0.0;
+
+        if (rawFree < 0 || rawCost < 0.0 || rawIncrease < 0.0 || rawRefund < 0.0 || rawRefund > 100.0) {
+            plugin.getLogger().warning("Clamped out-of-range economy settings in config.yml (free-claims>=0, costs>=0, refund 0-100%).");
+        }
 
         if (!enabled) {
             this.provider = new NoopEconomyProvider();
@@ -104,11 +113,22 @@ public class EconomyManager {
      * Calculates the cost to claim or expand a chunk based on player's current count of owned chunks.
      */
     public double getClaimCost(int currentOwnedChunks) {
+        return getClaimCost(currentOwnedChunks, 0);
+    }
+
+    /**
+     * Calculates the cost to claim or expand a chunk while preventing selective free-chunk
+     * unclaiming from resetting the player's free starter tier while holding paid chunks.
+     */
+    public double getClaimCost(int currentOwnedChunks, int ownedPaidChunks) {
         if (!isEconomyEnabled()) return 0.0;
-        if (currentOwnedChunks < freeClaims) return 0.0;
-        int paidCount = currentOwnedChunks - freeClaims;
+        int effectiveOwned = (ownedPaidChunks > 0)
+                ? Math.max(currentOwnedChunks, freeClaims + ownedPaidChunks)
+                : currentOwnedChunks;
+        if (effectiveOwned < freeClaims) return 0.0;
+        int paidCount = effectiveOwned - freeClaims;
         double cost = costPerChunk + (paidCount * costIncreasePerChunk);
-        return Math.max(0.0, cost);
+        return Double.isFinite(cost) ? Math.max(0.0, cost) : 0.0;
     }
 
     /**
@@ -141,7 +161,9 @@ public class EconomyManager {
         int legacyCount = 0;
         for (Double paid : trackedCosts) {
             if (paid != null) {
-                totalRefund += paid * (refundPercentage / 100.0);
+                if (Double.isFinite(paid) && paid > 0.0) {
+                    totalRefund += paid * (refundPercentage / 100.0);
+                }
             } else {
                 legacyCount++;
             }
@@ -149,7 +171,7 @@ public class EconomyManager {
         if (legacyCount > 0) {
             totalRefund += getUnclaimRefund(currentOwnedChunks, legacyCount);
         }
-        return Math.max(0.0, totalRefund);
+        return Double.isFinite(totalRefund) ? Math.max(0.0, totalRefund) : 0.0;
     }
 
     // ── Pending payment storage for offline sales ──

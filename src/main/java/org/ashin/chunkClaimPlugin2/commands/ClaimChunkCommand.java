@@ -84,8 +84,9 @@ public class ClaimChunkCommand implements CommandExecutor {
             return true;
         }
 
-        // Check Economy Cost
-        double cost = economyManager.getClaimCost(currentCount);
+        // Check Economy Cost (factoring owned paid chunks to block free-tier reset exploits)
+        int paidOwned = chunkManager.getPlayerPaidChunkCount(player.getUniqueId());
+        double cost = economyManager.getClaimCost(currentCount, paidOwned);
         if (cost > 0.0) {
             if (!economyManager.getProvider().has(player, cost)) {
                 String formatted = economyManager.getProvider().format(cost);

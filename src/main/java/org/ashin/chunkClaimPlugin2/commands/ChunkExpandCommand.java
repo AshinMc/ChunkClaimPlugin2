@@ -78,8 +78,9 @@ public class ChunkExpandCommand implements CommandExecutor {
             return true;
         }
 
-        // Check economy cost
-        double cost = economyManager.getClaimCost(currentCount);
+        // Check economy cost (factoring owned paid chunks to block free-tier reset exploits)
+        int paidOwned = chunkManager.getPlayerPaidChunkCount(player.getUniqueId());
+        double cost = economyManager.getClaimCost(currentCount, paidOwned);
         if (cost > 0.0) {
             if (!economyManager.getProvider().has(player, cost)) {
                 String formatted = economyManager.getProvider().format(cost);

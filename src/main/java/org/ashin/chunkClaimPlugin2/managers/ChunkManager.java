@@ -513,6 +513,24 @@ public class ChunkManager {
     }
 
     /**
+     * Counts how many chunks owned by a player have a recorded positive server purchase cost.
+     * Used to prevent selective unclaiming of free chunks from resetting the free starter tier.
+     */
+    public int getPlayerPaidChunkCount(UUID playerId) {
+        if (playerId == null) return 0;
+        int count = 0;
+        for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
+            if (entry.getValue().equals(playerId)) {
+                Double paid = chunkPaidCosts.get(entry.getKey());
+                if (paid != null && Double.isFinite(paid) && paid > 0.0) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    /**
      * Returns recorded paid costs (nullable entries for legacy chunks) for all chunks in a claim group.
      */
     public List<Double> getGroupTrackedPaidCosts(UUID playerId, String claimName) {
