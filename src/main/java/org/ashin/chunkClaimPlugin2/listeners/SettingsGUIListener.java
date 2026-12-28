@@ -326,29 +326,16 @@ public class SettingsGUIListener implements Listener {
                 return;
             }
             if (name.equals(telep)) {
-                // Require operator (or explicit permission) to use teleport
-                if (!(player.isOp() || player.hasPermission("chunkclaim.teleport"))) {
+                if (!(player.isOp() || player.hasPermission("ccp.teleport") || player.hasPermission("chunkclaim.teleport"))) {
                     player.sendMessage(messages.getFor(player.getUniqueId(), "teleport-no-permission"));
                     return;
                 }
                 if (top == null) return; // safety
-                // Get the info item in slot 11 to extract claim name, then teleport to first chunk
                 ItemStack info = top.getItem(11);
                 if (info != null && info.hasItemMeta() && info.getItemMeta().hasDisplayName()) {
                     String claimName = ChatColor.stripColor(info.getItemMeta().getDisplayName());
-                    java.util.List<org.ashin.chunkClaimPlugin2.data.ChunkData> chunks =
-                            chunkManager.getChunksByName(player.getUniqueId(), claimName);
-                    if (!chunks.isEmpty()) {
-                        org.ashin.chunkClaimPlugin2.data.ChunkData cd = chunks.get(0);
-                        var world = Bukkit.getWorld(cd.getWorld());
-                        if (world != null) {
-                            int bx = (cd.getX() << 4) + 8;
-                            int bz = (cd.getZ() << 4) + 8;
-                            int y = findSafeY(world, bx, bz);
-                            player.teleport(new org.bukkit.Location(world, bx + 0.5, y + 0.1, bz + 0.5));
-                            try { player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.1f);} catch (Throwable ignored) {}
-                        }
-                    }
+                    player.closeInventory();
+                    player.performCommand("chunktp " + claimName);
                 }
             }
             return;
@@ -446,19 +433,5 @@ public class SettingsGUIListener implements Listener {
                 gui.openClaims(player);
             }
         }
-    }
-
-    private int findSafeY(org.bukkit.World world, int x, int z) {
-        // Try to find highest non-air block and stand one block above it.
-        int top = Math.min(world.getMaxHeight() - 1, world.getHighestBlockYAt(x, z));
-        // Ensure we don't end inside leaves/liquids: step down until solid ground-ish
-        for (int y = top; y >= world.getMinHeight(); y--) {
-            var type = world.getBlockAt(x, y, z).getType();
-            if (type.isSolid()) {
-                return y + 1;
-            }
-        }
-        // Fallback to world spawn height if nothing found
-        return world.getHighestBlockYAt(x, z) + 1;
     }
 }

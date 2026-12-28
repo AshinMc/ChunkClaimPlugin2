@@ -162,6 +162,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java` (lines 328–353, 413–425)
 - **Issue:** Clicking Teleport in `/chunksettings` checks `chunkclaim.teleport` (`default: op`) instead of `ccp.teleport` (`default: true`), and uses a private `findSafeY()` (`getHighestBlockYAt`) that teleports players onto the Nether bedrock ceiling (`Y=128`) or into lava instead of using `ChunkTeleportCommand`'s safe scanner.
 - **Task:** Check `ccp.teleport` (or `chunkclaim.teleport`) and delegate to `ChunkTeleportCommand` / `player.performCommand("chunktp " + claimName)`, removing duplicate `findSafeY()`.
+- **Status:** ✅ **FIXED** — Updated `SettingsGUIListener` to accept `ccp.teleport` (alongside `chunkclaim.teleport` / op), delegate directly to `/chunktp <claimName>`, removed unsafe duplicate `findSafeY()`, and moved teleport sound playback into `ChunkTeleportCommand`.
 
 ### 22. `ArrayIndexOutOfBoundsException` in `SettingsGUI` When Player Has $\ge 54$ Claims or $\ge 54$ Online Players
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/gui/SettingsGUI.java` (lines 62–131, 244–306)
