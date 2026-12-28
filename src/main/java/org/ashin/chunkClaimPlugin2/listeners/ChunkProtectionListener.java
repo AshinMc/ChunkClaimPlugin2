@@ -96,6 +96,34 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
+     * Prevents untrusted visitors from scooping claimed aquatic/bucketable mobs (axolotls, tadpoles, fish) into buckets.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlayerBucketEntity(org.bukkit.event.player.PlayerBucketEntityEvent event) {
+        checkModifyOrCancel(event.getPlayer(), event.getEntity().getLocation().getChunk(), event, "deny-entity");
+    }
+
+    /**
+     * Prevents untrusted visitors from shearing claimed sheep, mooshrooms, or snow golems.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlayerShearEntity(org.bukkit.event.player.PlayerShearEntityEvent event) {
+        checkModifyOrCancel(event.getPlayer(), event.getEntity().getLocation().getChunk(), event, "deny-entity");
+    }
+
+    /**
+     * Covers PlayerInteractAtEntityEvent (separate Bukkit HandlerList from PlayerInteractEntityEvent).
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlayerInteractAtEntity(org.bukkit.event.player.PlayerInteractAtEntityEvent event) {
+        Entity clicked = event.getRightClicked();
+        if (clicked instanceof Player || isHostileMob(clicked) || clicked instanceof org.bukkit.entity.AbstractVillager) {
+            return;
+        }
+        checkModifyOrCancel(event.getPlayer(), clicked.getLocation().getChunk(), event, "deny-interact");
+    }
+
+    /**
      * Prevents dispensers outside a claim from dispensing liquids, TNT, vehicles, shulker boxes,
      * or bone meal across chunk borders into a protected claim owned by someone else.
      */

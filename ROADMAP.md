@@ -99,6 +99,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
 - **Issue:** Visitors can scoop claimed Axolotls, Tadpoles, and Fish into buckets (`PlayerBucketEntityEvent`), shear claimed Sheep/Mooshrooms (`PlayerShearEntityEvent`), or interact with Armor Stands/entities via `PlayerInteractAtEntityEvent` (which has a separate Bukkit `HandlerList` from `PlayerInteractEntityEvent`).
 - **Task:** Register all three events and enforce `canModifyChunk(...)`.
+- **Status:** ✅ **FIXED** — Registered `onPlayerBucketEntity`, `onPlayerShearEntity`, and `onPlayerInteractAtEntity` in `ChunkProtectionListener` enforcing `canModifyChunk`.
 
 ### 14. Cross-Border Sponge Water Absorption (`SpongeAbsorbEvent` Missing)
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
