@@ -138,6 +138,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
             return;
         }
+        claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
         if (!ChunkManager.DEFAULT_FLAGS.containsKey(flagKey)) {
             player.sendMessage(ChatColor.RED + "Invalid flag '" + flagKey + "'. Valid flags: " +
@@ -201,6 +202,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
             return;
         }
+        claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
         Player target = Bukkit.getPlayerExact(targetPlayerName);
         UUID targetUUID;
@@ -296,6 +298,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", oldName));
             return;
         }
+        oldName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), oldName);
 
         if (chunkManager.hasClaimName(player.getUniqueId(), newName)) {
             player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-name-exists", "name", newName));
@@ -323,6 +326,7 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
             return;
         }
+        claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null) {

@@ -100,6 +100,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
             return;
         }
+        claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
         String priceArg = args[2];
         if (priceArg.equalsIgnoreCase("cancel") || priceArg.equalsIgnoreCase("off") || priceArg.equals("0")) {
@@ -137,6 +138,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
             return;
         }
+        claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), claimName);
 
         if (!chunkManager.isClaimForSale(player.getUniqueId(), claimName)) {
             player.sendMessage(ChatColor.RED + "Claim '" + claimName + "' is not currently listed for sale.");
@@ -201,7 +203,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             }
 
             sellerUUID = matches.get(0).getKey();
-            claimName = matches.get(0).getValue();
+            claimName = chunkManager.resolveCanonicalClaimName(sellerUUID, matches.get(0).getValue());
         } else {
             // Check chunk player is currently standing in
             Chunk currentChunk = player.getLocation().getChunk();

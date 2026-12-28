@@ -37,7 +37,7 @@ public class ChunkTeleportCommand implements CommandExecutor {
 
         Player player = (Player) sender;
         UUID playerId = player.getUniqueId();
-        String claimName = String.join(" ", args);
+        String claimName = chunkManager.resolveCanonicalClaimName(playerId, String.join(" ", args));
 
         // Get all chunks for this claim name
         List<ChunkData> chunks = chunkManager.getChunksByName(playerId, claimName);

@@ -73,7 +73,7 @@ public class UnclaimChunkCommand implements CommandExecutor {
         }
 
         // With args: unclaim the entire named claim group
-        String claimName = String.join(" ", args);
+        String claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), String.join(" ", args));
         int currentCount = chunkManager.getPlayerChunkCount(player.getUniqueId());
         java.util.List<Double> trackedCosts = chunkManager.getGroupTrackedPaidCosts(player.getUniqueId(), claimName);
         int count = chunkManager.unclaimByName(player.getUniqueId(), claimName);

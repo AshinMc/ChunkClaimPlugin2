@@ -251,6 +251,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/PlayerMoveListener.java`
 - **Issue:** Expanding `"Base"` using `/chunkexpand base` stores `"base"` on the new chunk, creating duplicate case-variant entries in claim lists and triggering spurious greeting transitions when walking across chunks in the same group.
 - **Task:** Add `ChunkManager.resolveCanonicalClaimName(UUID, String)`, apply it across commands, deduplicate `getPlayerClaimNames` case-insensitively, and compare claim names case-insensitively in `PlayerMoveListener`.
+- **Status:** ✅ **FIXED** — Added `ChunkManager.resolveCanonicalClaimName(UUID, String)`, deduplicated `getPlayerClaimNames` case-insensitively, applied canonical casing across `/chunkexpand`, `/chunksettings`, `/claimtrade`, `/unclaimchunk`, `/chunktp`, and `/visualizechunk`, and switched `PlayerMoveListener` to `equalsIgnoreCase`.
 
 ### 35. WorldGuard Soft-Depend Crash When Installed but Disabled
 - **Files:**

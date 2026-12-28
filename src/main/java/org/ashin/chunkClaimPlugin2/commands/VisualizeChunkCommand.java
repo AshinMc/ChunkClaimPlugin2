@@ -55,7 +55,7 @@ public class VisualizeChunkCommand implements CommandExecutor {
         }
 
         if (args.length > 0) {
-            String claimName = String.join(" ", args);
+            String claimName = chunkManager.resolveCanonicalClaimName(playerId, String.join(" ", args));
 
             // Check if the player has a claim with this name
             List<ChunkData> chunks = chunkManager.getChunksByName(playerId, claimName);

@@ -72,7 +72,7 @@ public class PlayerMoveListener implements Listener {
 
         // Check if we entered a different claim group
         boolean sameOwner = (fromOwner != null && fromOwner.equals(toOwner));
-        boolean sameName = (fromName != null && fromName.equals(toName));
+        boolean sameName = (fromName != null && fromName.equalsIgnoreCase(toName));
 
         // ── Leaving a claim into the wilderness ──
         if (fromOwner != null && toOwner == null) {

@@ -501,16 +501,34 @@ public class ChunkManager {
     }
 
     /**
-     * Get the distinct claim group names for a player.
+     * Get the distinct claim group names for a player (deduplicated case-insensitively, preserving first casing).
      */
     public List<String> getPlayerClaimNames(UUID playerId) {
-        Set<String> names = new LinkedHashSet<>();
+        Map<String, String> names = new LinkedHashMap<>();
         for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
             if (entry.getValue().equals(playerId)) {
-                names.add(chunkNames.getOrDefault(entry.getKey(), "world"));
+                String n = chunkNames.getOrDefault(entry.getKey(), "world");
+                names.putIfAbsent(n.toLowerCase(), n);
             }
         }
-        return new ArrayList<>(names);
+        return new ArrayList<>(names.values());
+    }
+
+    /**
+     * Returns the canonical stored casing of a player's claim group name if it exists (case-insensitive match),
+     * otherwise returns the provided name unchanged.
+     */
+    public String resolveCanonicalClaimName(UUID playerId, String name) {
+        if (playerId == null || name == null) return name;
+        for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
+            if (entry.getValue().equals(playerId)) {
+                String existing = chunkNames.getOrDefault(entry.getKey(), "world");
+                if (existing.equalsIgnoreCase(name)) {
+                    return existing;
+                }
+            }
+        }
+        return name;
     }
 
     /**

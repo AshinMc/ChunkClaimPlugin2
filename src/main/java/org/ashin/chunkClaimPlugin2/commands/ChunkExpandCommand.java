@@ -35,14 +35,15 @@ public class ChunkExpandCommand implements CommandExecutor {
             return true;
         }
 
-        String claimName = String.join(" ", args);
+        String inputName = String.join(" ", args);
         Chunk chunk = player.getLocation().getChunk();
 
-        // Check if the player has a claim group with this name
-        if (!chunkManager.hasClaimName(player.getUniqueId(), claimName)) {
-            player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", claimName));
+        // Check if the player has a claim group with this name and keep canonical casing
+        if (!chunkManager.hasClaimName(player.getUniqueId(), inputName)) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "expand-not-found", "name", inputName));
             return true;
         }
+        String claimName = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), inputName);
 
         // Check if the current chunk is already claimed
         java.util.UUID existingOwner = chunkManager.getChunkOwner(chunk);
