@@ -66,7 +66,16 @@ public class ChunkProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place");
+        if (!checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place")) {
+            return;
+        }
+        if (event instanceof org.bukkit.event.block.BlockMultiPlaceEvent multi) {
+            for (org.bukkit.block.BlockState state : multi.getReplacedBlockStates()) {
+                if (!checkModifyOrCancel(event.getPlayer(), state.getChunk(), event, "deny-place")) {
+                    return;
+                }
+            }
+        }
     }
 
     /**

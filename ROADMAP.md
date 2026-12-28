@@ -290,6 +290,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
 - **Issue:** `onBlockPlace` only checks `event.getBlock().getChunk()`, allowing beds or double-height blocks placed at a chunk border to place their second half inside a neighboring claimed chunk.
 - **Task:** In `onBlockPlace`, also validate every `BlockState` chunk in `BlockMultiPlaceEvent#getReplacedBlockStates()`.
+- **Status:** ✅ **FIXED** — Updated `onBlockPlace` in `ChunkProtectionListener` to validate all replaced block state chunks for `BlockMultiPlaceEvent` (beds, doors, tall plants).
 
 ### 38. Missing `ccp.admin.unclaim` Handling, Claim-Name Tab Completion & Persistence Warning Logs
 - **Files:**
