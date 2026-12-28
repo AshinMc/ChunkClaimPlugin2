@@ -116,6 +116,13 @@ Players can independently configure their display language using `/chunklang set
 
 ## Version History
 
+### v0.9.0 (Plot Mode, Expanded PAPI, Paper 1.21.6+ Dialogs & 38 Bug Fixes)
+- **Wilderness Protection ("Plot Mode"):** Opt-in `wilderness-protection` config (per-world scoping, break/place/interact/buckets/explosions/outward-spread controls) + `ccp.wilderness.build` permission for Creative plot servers.
+- **Expanded PlaceholderAPI Suite:** Added `%ccp_<world>_totalchunks%`, `%ccp_chunks_<world>%`, `%ccp_chunks%`, `%ccp_chunkname%`, `%ccp_chunkowner%`, `%ccp_chunk_owner_uuid%`, `%ccp_remaining_claims%`, `%ccp_next_cost%`, `%ccp_next_cost_formatted%`, `%ccp_can_afford%`, and `%ccp_can_claim_here%` backed by `O(1)` concurrent indexes.
+- **Paper 1.21.6+ Native Dialog UI:** Added `ui.input-mode: AUTO` reflective Dialog adapter (with thread-safe chat fallback on Spigot and older Paper builds) and a pre-checked **Claim Current Chunk** button in `/chunksettings`.
+- **Spigot & Paper 1.21+ Compatibility:** Fixed Paper 1.21+ `EntityMountEvent` startup crash via dynamic registration + `VehicleEnterEvent`; bumped `api-version` to `1.19`; replaced async `EntityMetadata` with thread-safe `TextInputService`; added string-keyed `SoundUtil` (1.21.3+ safe) and `Chunk#isEntitiesLoaded()` guard.
+- **Economy, Grief & Core Hardening (38 Fixes):** Fixed `interact-stonecutter` YAML comment spacing (`config-version: 3`), GUI deletion refunds & event commands, GUI transfer limit check, transfer-before-payment & collision-safe transfers, `NaN`/`Infinity` prices, orphaned listings, free-claim tier reset exploit, dispensers, sponges, multi-block placement, sticky-piston retraction, Creeper/TNT-Minecart/potion/projectile/`TNTPrimeEvent`/lectern/tool/bed/beehive/bucket/shear protections, `ignoreCancelled = true` event hygiene, `ccp.admin.unclaim`, claim-name tab completion, canonical claim casing, 54-slot GUI bounds, and cross-version particle GUI validation.
+
 ### v0.8.5 (Major Security, Performance & Stability Release)
 - **Full Grief & Exploit Audit (50 Fixes):**
   - Blocked bucket placement/pickup, fluid & dragon-egg cross-border inflow, piston extend/retract across claim borders, direct Flint & Steel / Fireball ignition, End Crystal & Respawn Anchor explosions, lingering potion clouds, Chorus Fruit & Ender Pearl vault infiltration, Frost Walker ice griefing, 1.20+ sign text editing, fishing-rod entity pulling, leash/unleash theft, Bad Omen raids, boat/minecart placement & entity mounting, entity crop/turtle egg trampling, cross-border tree growth, and Nether portal overwriting.

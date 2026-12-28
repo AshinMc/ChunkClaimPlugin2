@@ -510,6 +510,7 @@ Flags can be toggled per claim group in `/chunksettings`:
 - `chunkclaim.admin` — Access to `/chunkadmin`, inspector, and force unclaim commands.
 - `ccp.admin.unclaim` — Explicit permission for `/chunkadmin unclaim` and `/chunkadmin unclaimplayer`.
 - `chunkclaimprotection.bypass` — Bypasses all chunk protection restrictions (building, breaking, interacting).
+- `ccp.wilderness.build` — Allows building/modifying in protected wilderness when `wilderness-protection` is enabled.
 
 ---
 
@@ -519,14 +520,22 @@ When PlaceholderAPI is installed, you can use these identifiers across TAB, Scor
 
 | Placeholder | Description | Example Output |
 |---|---|---|
-| `%ccp_claimed_chunks%` | Number of chunks claimed by player | `5` |
+| `%ccp_claimed_chunks%` (alias: `%ccp_chunks%`) | Number of chunks claimed by player | `5` |
+| `%ccp_chunks_<world>%` (alias: `%ccp_<world>_chunks%`) | Chunks claimed by player in `<world>` | `3` |
 | `%ccp_max_chunks%` | Max chunk limit for player | `10` or `Unlimited` |
+| `%ccp_remaining_claims%` | Remaining claims before player's limit | `5` or `Unlimited` |
+| `%ccp_next_cost%` | Raw numeric cost for player's next claim | `0` or `10` |
+| `%ccp_next_cost_formatted%` | Formatted cost for player's next claim | `Free` or `10 Gold` |
+| `%ccp_can_afford%` | Whether player can afford next claim | `true` / `false` |
+| `%ccp_can_claim_here%` | Pre-flight check for claiming current chunk | `true` / `false` |
 | `%ccp_is_claimed%` | Whether player's current chunk is claimed | `true` / `false` |
-| `%ccp_chunk_owner%` | Owner name of current chunk | `Steve` or `Unclaimed` |
-| `%ccp_claim_name%` | Claim group name of current chunk | `Base` or `None` |
+| `%ccp_chunk_owner%` (alias: `%ccp_chunkowner%`) | Owner name of current chunk | `Steve` or `Unclaimed` |
+| `%ccp_chunk_owner_uuid%` | Owner UUID of current chunk | UUID or `None` |
+| `%ccp_claim_name%` (alias: `%ccp_chunkname%`) | Claim group name of current chunk | `Base` or `None` |
 | `%ccp_is_for_sale%` | Whether current chunk is listed for sale | `true` / `false` |
-| `%ccp_claim_price%` | Price of current chunk if listed for sale | `250.0` or `0` |
+| `%ccp_claim_price%` | Price of current chunk if listed for sale | `250` or `0` |
 | `%ccp_total_claims%` | Total claimed chunks across the server | `142` |
+| `%ccp_<world>_totalchunks%` (alias: `%ccp_total_chunks_<world>%`) | Total claimed chunks in `<world>` | `64` |
 
 ---
 
@@ -546,7 +555,7 @@ Plugin messages are stored in `plugins/ChunkClaimPlugin2/lang/`. Each player can
 
 ## 📦 Data Migration & Upgrading from Previous Versions
 
-- **Seamless Auto-Update:** When dropping in ChunkClaimPlugin2 v0.8.5 on an existing server, newly added configuration settings (`disabled-worlds`, `block-pvp`, `economy`, etc.) are automatically merged into your existing `config.yml` without overwriting your custom changes or wiping comments.
+- **Seamless Auto-Update:** When dropping in ChunkClaimPlugin2 v0.9.0 on an existing server, newly added configuration settings (`wilderness-protection`, `ui.input-mode`, `disabled-worlds`, `block-pvp`, `economy`, etc.) are automatically merged into your existing `config.yml` without overwriting your custom changes or wiping comments.
 - **Data Safety:** Claim records in `chunkclaims.yml` retain 100% compatibility with older v0.5.x, v0.6.x, and v0.7.x schemas.
 - **Language Updates:** Any missing language keys are automatically populated from the internal resource defaults.
 
@@ -639,7 +648,7 @@ Plugin messages are stored in `plugins/ChunkClaimPlugin2/lang/`. Each player can
 ### ⚙️ Server Administration & Upgrades FAQ
 
 #### Q: What happens to my old configuration when updating the plugin?
-> CCP v0.8.5 includes an automatic `ConfigMigrator`. On startup, it creates a safety backup (`config.yml.old`), writes the clean new template, migrates legacy flags (`pvp` → `block-pvp`), and transfers all customized limits, economy settings, and flags while preserving YAML comments and section banners.
+> CCP v0.9.0 includes an automatic `ConfigMigrator` (v3). On startup, it creates a safety backup (`config.yml.old`), writes the clean new template, migrates legacy flags (`pvp` → `block-pvp`) and malformed flag strings, and transfers all customized limits, economy settings, wilderness rules, and flags while preserving YAML comments and section banners.
 
 #### Q: Where is territory data stored?
 > All claims, trusted players, flags, and custom player limits are saved in `plugins/ChunkClaimPlugin2/data/chunkclaims.yml`. This file is saved asynchronously and during server shutdowns.
