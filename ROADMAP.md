@@ -214,6 +214,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. On Paper 1.17+, `world.isChunkLoaded(cx, cz)` can return `true` even when entity slices are not loaded/ticking, causing `startMobEntryTask()` to query `chunk.getEntities()` needlessly on non-ticking border chunks.
   2. `ChunkClaimExpansion.onRequest(...)` runs on async scoreboard/tablist threads while accessing `player.getLocation()` and `Bukkit.getOfflinePlayer(owner).getName()` directly.
 - **Task:** Guard `mob-entry` entity scans with `chunk.isEntitiesLoaded()` (via reflection/compatibility check) and cache known owner `UUID -> name` mappings in `ChunkManager` for lock-free async placeholder lookups.
+- **Status:** ✅ **FIXED** — Added reflective `Chunk#isEntitiesLoaded()` guard in `ChunkProtectionListener.startMobEntryTask()`, seeded `knownOwnerNames` in `ChunkManager.rebuildIndexes()` and `PlayerJoinLocaleListener`, and switched `ChunkClaimExpansion`, `PlayerMoveListener`, `CheckChunkCommand`, and `ClaimTradeCommand` to prefer cached owner names without async `getOfflinePlayer` lookups.
 
 ### 32. `Sound` Enum-to-Interface Change (1.21.3+) & Pure CraftBukkit ActionBar Fallback
 - **Files:**

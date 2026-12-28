@@ -89,7 +89,7 @@ public final class ChunkClaimPlugin2 extends JavaPlugin {
         ChunkProtectionListener protectionListener = new ChunkProtectionListener(this, chunkManager, messageManager);
         getServer().getPluginManager().registerEvents(protectionListener, this);
         protectionListener.registerDynamicMountListener();
-        getServer().getPluginManager().registerEvents(new PlayerJoinLocaleListener(messageManager, economyManager), this);
+        getServer().getPluginManager().registerEvents(new PlayerJoinLocaleListener(messageManager, economyManager, chunkManager), this);
         getServer().getPluginManager().registerEvents(new SettingsGUIListener(this, chunkManager, messageManager, economyManager), this);
         getServer().getPluginManager().registerEvents(new AdminSettingsGUIListener(this, chunkManager, messageManager), this);
         getServer().getPluginManager().registerEvents(new ItemClaimListener(this, chunkManager, messageManager, economyManager), this);

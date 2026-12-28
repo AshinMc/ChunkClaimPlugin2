@@ -687,11 +687,18 @@ public class ChunkManager {
         worldChunkCounts.clear();
         playerWorldChunkCounts.clear();
         for (Map.Entry<String, UUID> entry : chunkOwners.entrySet()) {
+            UUID owner = entry.getValue();
             String worldName = extractWorldFromKey(entry.getKey());
             if (worldName != null) {
-                incrementCounts(entry.getValue(), worldName);
+                incrementCounts(owner, worldName);
             } else {
-                playerChunkCounts.computeIfAbsent(entry.getValue(), k -> new AtomicInteger()).incrementAndGet();
+                playerChunkCounts.computeIfAbsent(owner, k -> new AtomicInteger()).incrementAndGet();
+            }
+            if (!knownOwnerNames.containsKey(owner) && org.bukkit.Bukkit.isPrimaryThread()) {
+                String name = org.bukkit.Bukkit.getOfflinePlayer(owner).getName();
+                if (name != null && !name.isBlank()) {
+                    knownOwnerNames.put(owner, name);
+                }
             }
         }
     }

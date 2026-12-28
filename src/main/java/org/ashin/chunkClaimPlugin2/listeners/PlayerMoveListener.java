@@ -93,7 +93,12 @@ public class PlayerMoveListener implements Listener {
                 return;
             }
 
-            String ownerName = Bukkit.getOfflinePlayer(toOwner).getName();
+            Player onlineOwner = Bukkit.getPlayer(toOwner);
+            String ownerName = onlineOwner != null ? onlineOwner.getName() : chunkManager.getCachedOwnerName(toOwner);
+            if (ownerName == null) {
+                ownerName = Bukkit.getOfflinePlayer(toOwner).getName();
+                if (ownerName != null) chunkManager.cachePlayerName(toOwner, ownerName);
+            }
             if (ownerName == null) ownerName = "Unknown";
 
             boolean forSale = chunkManager.isClaimForSale(toOwner, toName);

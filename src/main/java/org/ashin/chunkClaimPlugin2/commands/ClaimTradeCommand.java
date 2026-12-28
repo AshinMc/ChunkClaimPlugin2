@@ -150,6 +150,23 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(messages.getFor(player.getUniqueId(), "claim-sale-cancelled", "name", claimName));
     }
 
+    private String resolveOwnerName(UUID uuid, String fallback) {
+        if (uuid == null) return fallback;
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            chunkManager.cachePlayerName(uuid, online.getName());
+            return online.getName();
+        }
+        String cached = chunkManager.getCachedOwnerName(uuid);
+        if (cached != null) return cached;
+        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        if (name != null) {
+            chunkManager.cachePlayerName(uuid, name);
+            return name;
+        }
+        return fallback;
+    }
+
     private void handleBuy(Player player, String label, String[] args) {
         UUID sellerUUID = null;
         String claimName = null;
@@ -178,7 +195,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
                 if (!candidateClaim.equalsIgnoreCase(targetClaim)) continue;
 
                 if (sellerFilter != null) {
-                    String sellerName = Bukkit.getOfflinePlayer(candidateUUID).getName();
+                    String sellerName = resolveOwnerName(candidateUUID, null);
                     if (sellerName == null || !sellerName.equalsIgnoreCase(sellerFilter)) continue;
                 }
                 matches.add(Map.entry(candidateUUID, candidateClaim));
@@ -192,8 +209,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             if (matches.size() > 1) {
                 player.sendMessage(ChatColor.YELLOW + "Multiple claims named '" + targetClaim + "' are for sale. Specify the seller:");
                 for (Map.Entry<UUID, String> match : matches) {
-                    String sName = Bukkit.getOfflinePlayer(match.getKey()).getName();
-                    if (sName == null) sName = match.getKey().toString();
+                    String sName = resolveOwnerName(match.getKey(), match.getKey().toString());
                     Double p = chunkManager.getClaimPrice(match.getKey(), match.getValue());
                     String priceStr = p != null ? economyManager.getProvider().format(p) : "?";
                     player.sendMessage(ChatColor.GRAY + " - " + ChatColor.WHITE + "/" + label + " buy " + sName + " " + match.getValue()
@@ -296,8 +312,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             UUID sellerUUID = UUID.fromString(parts[0]);
             String name = parts[1];
             int chunksCount = chunkManager.getChunksByName(sellerUUID, name).size();
-            String sellerName = Bukkit.getOfflinePlayer(sellerUUID).getName();
-            if (sellerName == null) sellerName = "Unknown";
+            String sellerName = resolveOwnerName(sellerUUID, "Unknown");
             String priceStr = economyManager.getProvider().format(entry.getValue());
 
             player.sendMessage(ChatColor.YELLOW + "• " + ChatColor.AQUA + name +
@@ -344,7 +359,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
                 for (Map.Entry<String, Double> entry : chunkManager.getAllClaimsForSale().entrySet()) {
                     String[] parts = entry.getKey().split(":", 2);
                     if (parts.length == 2 && !parts[0].equals(player.getUniqueId().toString())) {
-                        String sellerName = Bukkit.getOfflinePlayer(UUID.fromString(parts[0])).getName();
+                        String sellerName = resolveOwnerName(UUID.fromString(parts[0]), null);
                         if (sellerName != null) {
                             String qualified = sellerName + ":" + parts[1];
                             if (sellerName.toLowerCase().startsWith(args[1].toLowerCase()) && !res.contains(sellerName)) {
@@ -365,7 +380,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             for (Map.Entry<String, Double> entry : chunkManager.getAllClaimsForSale().entrySet()) {
                 String[] parts = entry.getKey().split(":", 2);
                 if (parts.length == 2) {
-                    String sellerName = Bukkit.getOfflinePlayer(UUID.fromString(parts[0])).getName();
+                    String sellerName = resolveOwnerName(UUID.fromString(parts[0]), null);
                     if (sellerName != null && sellerName.equalsIgnoreCase(args[1])
                             && parts[1].toLowerCase().startsWith(args[2].toLowerCase())) {
                         res.add(parts[1]);

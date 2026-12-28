@@ -74,7 +74,11 @@ public class ChunkClaimExpansion extends PlaceholderExpansion {
                 if (params.equalsIgnoreCase("chunk_owner")) {
                     if (owner == null) return "Unclaimed";
                     Player onlineOwner = Bukkit.getPlayer(owner);
-                    String name = onlineOwner != null ? onlineOwner.getName() : Bukkit.getOfflinePlayer(owner).getName();
+                    String name = onlineOwner != null ? onlineOwner.getName() : chunkManager.getCachedOwnerName(owner);
+                    if (name == null && Bukkit.isPrimaryThread()) {
+                        name = Bukkit.getOfflinePlayer(owner).getName();
+                        if (name != null) chunkManager.cachePlayerName(owner, name);
+                    }
                     return name != null ? name : "Unknown";
                 }
 

@@ -749,6 +749,25 @@ public class ChunkProtectionListener implements Listener {
 
     // ── Mob entry prevention (periodic task, flag-gated) ──
 
+    private static final java.lang.reflect.Method CHUNK_IS_ENTITIES_LOADED;
+    static {
+        java.lang.reflect.Method m = null;
+        try {
+            m = Chunk.class.getMethod("isEntitiesLoaded");
+        } catch (NoSuchMethodException ignored) {
+        }
+        CHUNK_IS_ENTITIES_LOADED = m;
+    }
+
+    private boolean isChunkEntitiesLoaded(Chunk chunk) {
+        if (CHUNK_IS_ENTITIES_LOADED == null) return true;
+        try {
+            return Boolean.TRUE.equals(CHUNK_IS_ENTITIES_LOADED.invoke(chunk));
+        } catch (ReflectiveOperationException ignored) {
+            return true;
+        }
+    }
+
     /**
      * Starts a periodic task that pushes non-protected mobs out of loaded claimed chunks
      * that have the mob-entry flag enabled, avoiding global world.getLivingEntities() scans.
@@ -784,6 +803,7 @@ public class ChunkProtectionListener implements Listener {
                     if (!world.isChunkLoaded(cx, cz)) continue;
 
                     Chunk chunk = world.getChunkAt(cx, cz);
+                    if (!isChunkEntitiesLoaded(chunk)) continue;
                     for (Entity entity : chunk.getEntities()) {
                         if (!(entity instanceof LivingEntity living)) continue;
                         if (living instanceof Player || living instanceof ArmorStand) continue;

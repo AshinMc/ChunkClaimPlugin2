@@ -36,7 +36,11 @@ public class CheckChunkCommand implements CommandExecutor {
             player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-unowned"));
         } else {
             Player owner = Bukkit.getPlayer(ownerUUID);
-            String ownerName = owner != null ? owner.getName() : Bukkit.getOfflinePlayer(ownerUUID).getName();
+            String ownerName = owner != null ? owner.getName() : chunkManager.getCachedOwnerName(ownerUUID);
+            if (ownerName == null) {
+                ownerName = Bukkit.getOfflinePlayer(ownerUUID).getName();
+                if (ownerName != null) chunkManager.cachePlayerName(ownerUUID, ownerName);
+            }
 
             if (ownerName == null) {
                 ownerName = ownerUUID.toString();
