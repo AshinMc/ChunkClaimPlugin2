@@ -57,8 +57,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-    // API version 1.13 ensures it loads on 1.13+ including 1.19, 1.20, 1.21
-    def props = [version: version, apiVersion: '1.13']
+    // API version 1.19 matches our 1.19.4+ target and skips legacy 1.13 Commodore rewriting on Paper/Spigot
+    def props = [version: version, apiVersion: '1.19']
     inputs.properties props
     filteringCharset 'UTF-8'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE

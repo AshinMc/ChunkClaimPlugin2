@@ -192,6 +192,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/resources/plugin.yml` (line 4)
 - **Issue:** `build.gradle` expands `apiVersion: '1.13'` into `plugin.yml` despite targeting `1.19.4+`, forcing Paper and Spigot's legacy Commodore bytecode rewriter over every plugin class at startup.
 - **Task:** Update `apiVersion` in `build.gradle` from `'1.13'` to `'1.19'` to match the `1.19.4+` baseline.
+- **Status:** ✅ **FIXED** — Updated `apiVersion` in `build.gradle` `processResources` from `'1.13'` to `'1.19'`.
 
 ### 29. `ItemClaimListener` Missing `ignoreCancelled = true` & Doesn't Cancel Right-Click Tool Action
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ItemClaimListener.java` (lines 30–150)
