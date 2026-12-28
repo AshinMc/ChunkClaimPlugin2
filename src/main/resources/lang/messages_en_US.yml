@@ -138,3 +138,6 @@ admin-resetflag-removed: "&aRemoved flag &e%flag% &afrom &e%count% &aclaim group
 admin-resetflag-enabled: "&aForce-enabled flag &e%flag% &aacross all &e%count% &aclaim group(s)."
 admin-resetflag-disabled: "&eForce-disabled flag &e%flag% &eacross all &e%count% &eclaim group(s)."
 admin-gui-item-flags: "&dGlobal Flag Manager"
+gui-item-claim-here: "&aClaim Current Chunk"
+claim-name-prompt: "&aType a name for this chunk in chat (default: &e%name%&a, cost: &e%cost%&a), or type 'cancel' to abort."
+claim-name-cancel: "&cClaiming cancelled."

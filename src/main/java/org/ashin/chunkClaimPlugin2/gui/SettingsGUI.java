@@ -47,10 +47,26 @@ public class SettingsGUI {
     }
 
     public void openHome(Player player) {
-    String title = messages.getFor(player.getUniqueId(), "gui-title-home");
-    Inventory inv = Bukkit.createInventory(new SettingsHolder(View.HOME), 27, ChatColor.stripColor(title));
+        String title = messages.getFor(player.getUniqueId(), "gui-title-home");
+        Inventory inv = Bukkit.createInventory(new SettingsHolder(View.HOME), 27, ChatColor.stripColor(title));
         inv.setItem(10, named(Material.GRASS_BLOCK, ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-claims"))));
         inv.setItem(11, named(Material.SPYGLASS, ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-visualize"))));
+
+        String claimHereLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-claim-here"));
+        if (claimHereLabel == null || claimHereLabel.equals("gui-item-claim-here")) {
+            claimHereLabel = "Claim Current Chunk";
+        }
+        if (economyManager != null && economyManager.isEconomyEnabled()) {
+            int owned = chunkManager.getPlayerChunkCount(player.getUniqueId());
+            int paidOwned = chunkManager.getPlayerPaidChunkCount(player.getUniqueId());
+            double nextCost = economyManager.getClaimCost(owned, paidOwned);
+            String costText = nextCost <= 0.0 ? ChatColor.GREEN + "Free" : ChatColor.GOLD + economyManager.getProvider().format(nextCost);
+            inv.setItem(12, namedWithLore(Material.EMERALD_BLOCK, ChatColor.GREEN + claimHereLabel,
+                    ChatColor.GRAY + "Cost: " + costText));
+        } else {
+            inv.setItem(12, named(Material.EMERALD_BLOCK, ChatColor.GREEN + claimHereLabel));
+        }
+
         inv.setItem(13, named(Material.BARRIER, ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-delete"))));
         inv.setItem(15, named(Material.BLAZE_POWDER, ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-particle"))));
         inv.setItem(16, named(Material.BOOK, ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-language"))));

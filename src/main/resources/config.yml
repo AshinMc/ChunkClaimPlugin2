@@ -18,6 +18,12 @@ max-claims-per-player: 10
 # Item used to claim chunks on right-click ("NONE" to disable)
 claim-item: "WOODEN_SHOVEL"
 
+# Text input mode for claim naming, renaming, and marketplace pricing prompts:
+# - AUTO : Uses native Minecraft Dialog UI on Paper 1.21.6+, otherwise falls back to chat prompts
+# - CHAT : Always uses chat prompts
+ui:
+  input-mode: AUTO
+
 # Worlds where claiming and expanding chunks is disabled
 disabled-worlds: []
 # Example:

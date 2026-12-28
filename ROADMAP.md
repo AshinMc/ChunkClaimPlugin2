@@ -346,3 +346,4 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/SettingsGUIListener.java`
   - `src/main/resources/lang/messages_*.yml` (all 7 locales)
 - **Task:** Add `ui.input-mode: AUTO` config, a reflective Paper 1.21.6+ Dialog API adapter with seamless thread-safe chat fallback, and a "Claim Current Chunk" button in `/chunksettings` that runs all pre-flight checks (claimed, disabled world, limit, WorldGuard, affordability) before opening the naming prompt.
+- **Status:** ✅ **IMPLEMENTED** — Added `ui.input-mode: AUTO` to `config.yml` and `ConfigMigrator`, created reflective zero-dep `PaperDialogInputService` integrated into `TextInputService.promptText(...)` with seamless chat fallback, added a pre-checked "Claim Current Chunk" button in `SettingsGUI.openHome` and `SettingsGUIListener`, and added localized keys across all 7 locale files.

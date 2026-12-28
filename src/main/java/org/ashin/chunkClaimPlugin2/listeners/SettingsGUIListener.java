@@ -97,11 +97,150 @@ public class SettingsGUIListener implements Listener {
         String nDel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-delete"));
         String nLang = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-language"));
         String nPart = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-particle"));
+        if (clicked.getType() == Material.EMERALD_BLOCK) {
+            handleClaimHereButton(player);
+            return;
+        }
         if (name.equals(nClaims)) gui.openClaims(player);
         else if (name.equals(nVis)) gui.openVisualize(player);
         else if (name.equals(nDel)) gui.openDelete(player);
         else if (name.equals(nLang)) gui.openLanguage(player);
         else if (name.equals(nPart)) gui.openParticle(player);
+    }
+
+    private void handleClaimHereButton(Player player) {
+        player.closeInventory();
+        if (!player.hasPermission("ccp.claim")) {
+            player.sendMessage(ChatColor.RED + "You do not have permission to claim chunks.");
+            return;
+        }
+        org.bukkit.Chunk chunk = player.getLocation().getChunk();
+        java.util.UUID existingOwner = chunkManager.getChunkOwner(chunk);
+        if (existingOwner != null) {
+            if (existingOwner.equals(player.getUniqueId())) {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-already-claimed-self"));
+            } else {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-already-claimed-other"));
+            }
+            return;
+        }
+        if (chunkManager.isWorldDisabled(chunk.getWorld())) {
+            player.sendMessage(ChatColor.RED + "Chunk claiming is disabled in this world.");
+            return;
+        }
+        int defaultMax = plugin.getConfig().getInt("max-claims-per-player", 10);
+        int maxClaims = chunkManager.getPlayerLimit(player.getUniqueId(), defaultMax);
+        int currentCount = chunkManager.getPlayerChunkCount(player.getUniqueId());
+        if (maxClaims > 0 && currentCount >= maxClaims) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "max-claims-reached",
+                    "max", String.valueOf(maxClaims)));
+            return;
+        }
+        if (!chunkManager.worldGuardHandler.canClaimChunk(chunk, player)) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "worldguard-deny"));
+            return;
+        }
+        int paidOwned = chunkManager.getPlayerPaidChunkCount(player.getUniqueId());
+        double cost = (economyManager != null) ? economyManager.getClaimCost(currentCount, paidOwned) : 0.0;
+        if (cost > 0.0 && !economyManager.getProvider().has(player, cost)) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "claim-insufficient-funds",
+                    "cost", economyManager.getProvider().format(cost)));
+            return;
+        }
+
+        String defaultName = chunkManager.generateDefaultClaimName(player.getUniqueId());
+        String costLabel = (cost <= 0.0 || economyManager == null) ? "Free" : economyManager.getProvider().format(cost);
+        String confirmText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-confirm"));
+        String cancelText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-cancel"));
+
+        boolean openedDialog = textInputService.promptText(
+                plugin,
+                player,
+                "Claim Chunk",
+                "Enter a name for this chunk (Cost: " + costLabel + ")",
+                "Claim Name",
+                defaultName,
+                ChunkManager.MAX_CLAIM_NAME_LENGTH,
+                confirmText,
+                cancelText,
+                submittedName -> finalizeGuiClaim(player, chunk, submittedName)
+        );
+        if (!openedDialog) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "claim-name-prompt",
+                    "name", defaultName, "cost", costLabel));
+        }
+    }
+
+    private void finalizeGuiClaim(Player player, org.bukkit.Chunk chunk, String rawName) {
+        String claimName = rawName != null ? rawName.trim() : "";
+        if (claimName.equalsIgnoreCase("cancel")) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "claim-name-cancel"));
+            return;
+        }
+        if (claimName.isEmpty()) {
+            claimName = chunkManager.generateDefaultClaimName(player.getUniqueId());
+        }
+        if (!ChunkManager.isValidClaimName(claimName)) {
+            player.sendMessage(ChatColor.RED + "Invalid claim name. Use 1-" + ChunkManager.MAX_CLAIM_NAME_LENGTH + " characters (letters, numbers, '_', or '-').");
+            return;
+        }
+        if (chunkManager.hasClaimName(player.getUniqueId(), claimName)) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-name-exists", "name", claimName));
+            return;
+        }
+        if (chunkManager.getChunkOwner(chunk) != null) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-already-claimed-other"));
+            return;
+        }
+        int currentCount = chunkManager.getPlayerChunkCount(player.getUniqueId());
+        int defaultMax = plugin.getConfig().getInt("max-claims-per-player", 10);
+        int maxClaims = chunkManager.getPlayerLimit(player.getUniqueId(), defaultMax);
+        if (maxClaims > 0 && currentCount >= maxClaims) {
+            player.sendMessage(messages.getFor(player.getUniqueId(), "max-claims-reached",
+                    "max", String.valueOf(maxClaims)));
+            return;
+        }
+        int paidOwned = chunkManager.getPlayerPaidChunkCount(player.getUniqueId());
+        double cost = (economyManager != null) ? economyManager.getClaimCost(currentCount, paidOwned) : 0.0;
+        boolean paid = false;
+        if (cost > 0.0) {
+            if (!economyManager.getProvider().has(player, cost)) {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "claim-insufficient-funds",
+                        "cost", economyManager.getProvider().format(cost)));
+                return;
+            }
+            paid = economyManager.getProvider().withdraw(player, cost);
+            if (!paid) {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "claim-payment-failed"));
+                return;
+            }
+        }
+        if (chunkManager.claimChunk(player, chunk, claimName)) {
+            chunkManager.setChunkPaidCost(chunk, cost);
+            chunkManager.saveData();
+            if (messages.isMessageEnabled("claim-success")) {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-claim-success", "name", claimName));
+            }
+            if (cost > 0.0 && economyManager != null) {
+                player.sendMessage(messages.getFor(player.getUniqueId(), "claim-cost-notice",
+                        "cost", economyManager.getProvider().format(cost)));
+            }
+            for (String cmd : plugin.getConfig().getStringList("event-commands.claim-success")) {
+                String stripped = cmd.startsWith("/") ? cmd.substring(1) : cmd;
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        stripped.replace("%player%", player.getName()).replace("%claim%", claimName));
+            }
+        } else {
+            if (paid) {
+                economyManager.getProvider().deposit(player, cost);
+            }
+            player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-claim-fail"));
+            for (String cmd : plugin.getConfig().getStringList("event-commands.claim-fail")) {
+                String stripped = cmd.startsWith("/") ? cmd.substring(1) : cmd;
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        stripped.replace("%player%", player.getName()).replace("%claim%", claimName));
+            }
+        }
     }
 
     private void handleClaims(Player player, ItemStack clicked, String name) {
@@ -281,8 +420,38 @@ public class SettingsGUIListener implements Listener {
             String renameLabel = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-rename"));
             if (name.equals(renameLabel) && clicked.getType() == Material.NAME_TAG) {
                 player.closeInventory();
-                textInputService.startRenamePrompt(player.getUniqueId(), claimName);
-                player.sendMessage(messages.getFor(player.getUniqueId(), "rename-prompt", "name", claimName));
+                String confirmText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-confirm"));
+                String cancelText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-cancel"));
+                final String targetClaim = claimName;
+                boolean openedDialog = textInputService.promptText(
+                        plugin, player,
+                        "Rename Claim",
+                        "Enter a new name for '" + targetClaim + "'",
+                        "New Name",
+                        targetClaim,
+                        ChunkManager.MAX_CLAIM_NAME_LENGTH,
+                        confirmText, cancelText,
+                        newName -> {
+                            if (newName == null || newName.isBlank() || newName.equalsIgnoreCase("cancel")) {
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "rename-cancel"));
+                                return;
+                            }
+                            if (!ChunkManager.isValidClaimName(newName)) {
+                                player.sendMessage(ChatColor.RED + "Invalid claim name. Use 1-" + ChunkManager.MAX_CLAIM_NAME_LENGTH + " characters (letters, numbers, '_', or '-').");
+                                return;
+                            }
+                            String canonicalOld = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), targetClaim);
+                            if (chunkManager.renameClaim(player.getUniqueId(), canonicalOld, newName)) {
+                                chunkManager.saveData();
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "rename-success", "name", newName));
+                            } else {
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "chunk-name-exists", "name", newName));
+                            }
+                        }
+                );
+                if (!openedDialog) {
+                    player.sendMessage(messages.getFor(player.getUniqueId(), "rename-prompt", "name", targetClaim));
+                }
                 return;
             }
 
@@ -301,8 +470,50 @@ public class SettingsGUIListener implements Listener {
             // Sell claim button
             if (clicked.getType() == Material.EMERALD && economyManager != null && economyManager.isEconomyEnabled()) {
                 player.closeInventory();
-                textInputService.startSellPrompt(player.getUniqueId(), claimName);
-                player.sendMessage(messages.getFor(player.getUniqueId(), "sell-prompt", "name", claimName));
+                String confirmText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-confirm"));
+                String cancelText = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-cancel"));
+                final String targetClaim = claimName;
+                boolean openedDialog = textInputService.promptText(
+                        plugin, player,
+                        "Sell Claim",
+                        "Enter sale price for '" + targetClaim + "' (0 to cancel listing)",
+                        "Price",
+                        "",
+                        16,
+                        confirmText, cancelText,
+                        input -> {
+                            String canonical = chunkManager.resolveCanonicalClaimName(player.getUniqueId(), targetClaim);
+                            String trimmed = input != null ? input.trim() : "";
+                            if (trimmed.isEmpty() || trimmed.equalsIgnoreCase("cancel") || trimmed.equalsIgnoreCase("off") || trimmed.equals("0")) {
+                                chunkManager.setClaimPrice(player.getUniqueId(), canonical, null);
+                                chunkManager.saveData();
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "claim-sale-cancelled", "name", canonical));
+                                return;
+                            }
+                            try {
+                                double price = Double.parseDouble(trimmed);
+                                if (!Double.isFinite(price)) {
+                                    player.sendMessage(ChatColor.RED + "Price must be a finite number greater than zero.");
+                                    return;
+                                }
+                                if (price <= 0.0) {
+                                    chunkManager.setClaimPrice(player.getUniqueId(), canonical, null);
+                                    chunkManager.saveData();
+                                    player.sendMessage(messages.getFor(player.getUniqueId(), "claim-sale-cancelled", "name", canonical));
+                                    return;
+                                }
+                                chunkManager.setClaimPrice(player.getUniqueId(), canonical, price);
+                                chunkManager.saveData();
+                                player.sendMessage(messages.getFor(player.getUniqueId(), "claim-listed-for-sale",
+                                        "name", canonical, "price", economyManager.getProvider().format(price)));
+                            } catch (NumberFormatException e) {
+                                player.sendMessage(ChatColor.RED + "Invalid number format for price.");
+                            }
+                        }
+                );
+                if (!openedDialog) {
+                    player.sendMessage(messages.getFor(player.getUniqueId(), "sell-prompt", "name", targetClaim));
+                }
                 return;
             }
             // Transfer ownership button
