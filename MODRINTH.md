@@ -83,6 +83,8 @@ Flags can be toggled per claim group in `/chunksettings` or via CLI commands:
 
 ### Wilderness Protection ("Plot Mode")
 Optionally disable building, breaking, buckets, explosions, and outward spread **outside** of claimed chunks on a per-world basis (`wilderness-protection` in `config.yml`). Players can still claim plots freely with `/claimchunk`, while staff/builders use `ccp.wilderness.build`.
+* **Off (default):** *"Build anywhere, except other people's claims."*
+* **On (Plot Mode):** *"Build **only** inside your own claims (or claims you're trusted in) — wilderness is off-limits."*
 
 ### Native Paper 1.21.6+ Dialog UI
 With `ui.input-mode: AUTO`, claim naming, renaming, and pricing use native Minecraft Dialog popups on **Paper 1.21.6+** and automatically fall back to thread-safe chat prompts on Spigot and Paper 1.19.4–1.21.5. The `/chunksettings` menu also includes a **Claim Current Chunk** button that checks limits, disabled worlds, WorldGuard, and affordability before prompting for a name.
