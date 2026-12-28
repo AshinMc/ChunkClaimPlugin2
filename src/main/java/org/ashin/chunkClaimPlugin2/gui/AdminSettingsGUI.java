@@ -8,7 +8,6 @@ import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -325,9 +324,7 @@ public class AdminSettingsGUI {
     }
 
     public void playClick(Player player) {
-        try {
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
-        } catch (Throwable ignored) { }
+        org.ashin.chunkClaimPlugin2.util.SoundUtil.play(player, org.ashin.chunkClaimPlugin2.util.SoundUtil.UI_BUTTON_CLICK, 0.7f, 1.2f);
     }
 
     private ItemStack named(Material mat, String name) {

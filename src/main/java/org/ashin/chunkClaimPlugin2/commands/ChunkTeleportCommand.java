@@ -67,10 +67,7 @@ public class ChunkTeleportCommand implements CommandExecutor {
         destination.setYaw(player.getLocation().getYaw());
 
         player.teleport(destination);
-        try {
-            player.playSound(player.getLocation(), "minecraft:entity.enderman.teleport", 0.8f, 1.1f);
-        } catch (Throwable ignored) {
-        }
+        org.ashin.chunkClaimPlugin2.util.SoundUtil.play(player, org.ashin.chunkClaimPlugin2.util.SoundUtil.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.1f);
         player.sendMessage(messages.getFor(playerId, "tp-success", "name", claimName));
 
         return true;

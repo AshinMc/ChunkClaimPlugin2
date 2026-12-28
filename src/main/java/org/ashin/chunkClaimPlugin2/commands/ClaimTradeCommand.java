@@ -7,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -298,9 +297,7 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(ChatColor.YELLOW + "Renamed to '" + finalName + "' to avoid colliding with your existing claim named '" + claimName + "'.");
         }
 
-        try {
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
-        } catch (Throwable ignored) {}
+        org.ashin.chunkClaimPlugin2.util.SoundUtil.play(player, org.ashin.chunkClaimPlugin2.util.SoundUtil.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
 
         if (seller.isOnline() && seller.getPlayer() != null) {
             seller.getPlayer().sendMessage(messages.getFor(seller.getUniqueId(), "claim-sold-notify",

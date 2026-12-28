@@ -253,6 +253,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   1. `org.bukkit.Sound` became an `interface` in Spigot/Paper 1.21.3+; direct enum constant access relies on runtime bytecode rewriting and silently drops sounds via `catch (Throwable)` if compatibility fails.
   2. `PlayerMoveListener.sendActionBar()` relies on `player.spigot()` / Bungee `ChatMessageType`, which is unavailable on pure CraftBukkit (spamming chat instead).
 - **Task:** Route GUI/teleport/trade sounds through a shared string/registry-safe helper (`playSound(loc, "minecraft:...", ...)`), and ensure action-bar delivery works cleanly across Spigot and Paper.
+- **Status:** ✅ **FIXED** — Added `SoundUtil` using `"minecraft:..."` string keys (no `org.bukkit.Sound` enum/interface coupling) across `SettingsGUI`, `AdminSettingsGUI`, `ClaimTradeCommand`, and `ChunkTeleportCommand`; updated `PlayerMoveListener.sendActionBar()` with reflective Adventure `sendActionBar` fallback instead of spamming chat.
 
 ---
 

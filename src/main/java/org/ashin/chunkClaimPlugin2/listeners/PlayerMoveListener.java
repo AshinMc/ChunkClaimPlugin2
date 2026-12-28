@@ -152,11 +152,37 @@ public class PlayerMoveListener implements Listener {
         }
     }
 
+    private static final java.lang.reflect.Method ADVENTURE_ACTION_BAR;
+    private static final java.lang.reflect.Method ADVENTURE_LEGACY_DESERIALIZE;
+    static {
+        java.lang.reflect.Method sendMethod = null;
+        java.lang.reflect.Method deserializeMethod = null;
+        try {
+            Class<?> componentClass = Class.forName("net.kyori.adventure.text.Component");
+            sendMethod = Player.class.getMethod("sendActionBar", componentClass);
+            Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
+            Object legacy = serializerClass.getMethod("legacySection").invoke(null);
+            deserializeMethod = legacy.getClass().getMethod("deserialize", String.class);
+        } catch (Throwable ignored) {
+        }
+        ADVENTURE_ACTION_BAR = sendMethod;
+        ADVENTURE_LEGACY_DESERIALIZE = deserializeMethod;
+    }
+
     private void sendActionBar(Player player, String message) {
         try {
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(message));
-        } catch (Throwable t) {
-            player.sendMessage(message);
+            return;
+        } catch (Throwable ignored) {
+        }
+        if (ADVENTURE_ACTION_BAR != null && ADVENTURE_LEGACY_DESERIALIZE != null) {
+            try {
+                Class<?> serializerClass = Class.forName("net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer");
+                Object legacy = serializerClass.getMethod("legacySection").invoke(null);
+                Object component = ADVENTURE_LEGACY_DESERIALIZE.invoke(legacy, message);
+                ADVENTURE_ACTION_BAR.invoke(player, component);
+            } catch (Throwable ignored) {
+            }
         }
     }
 }
