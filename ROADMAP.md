@@ -168,6 +168,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/gui/SettingsGUI.java` (lines 62–131, 244–306)
 - **Issue:** `invSizeFor(...)` caps inventory size at `54`, but loops in `openClaims`, `openVisualize`, `openDelete`, `openTrust`, and `openTransfer` do not stop at `size - 2` (`52`), causing `inv.setItem(54, ...)` to throw `ArrayIndexOutOfBoundsException` at $\ge 55$ entries.
 - **Task:** Cap loop index at `size - 1` (reserving slot `size - 1` for the Back button) or add GUI pagination.
+- **Status:** ✅ **FIXED** — Added `if (i >= size - 1) break;` bounds guards across `openClaims`, `openVisualize`, `openDelete`, `openLanguage`, `openTrust`, and `openTransfer` in `SettingsGUI`.
 
 ### 23. Particle GUI Click Failure on `DUST` / `CHERRY_LEAVES` Across 1.19.4–1.20.4
 - **Files:**

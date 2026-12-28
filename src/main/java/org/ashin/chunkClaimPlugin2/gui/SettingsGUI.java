@@ -66,6 +66,7 @@ public class SettingsGUI {
         Inventory inv = Bukkit.createInventory(new SettingsHolder(View.CLAIMS), size, ChatColor.stripColor(title));
         int i = 0;
         for (String name : claimNames) {
+            if (i >= size - 1) break;
             List<ChunkData> chunks = chunkManager.getChunksByName(player.getUniqueId(), name);
             ItemStack item = new ItemStack(Material.GRASS_BLOCK);
             ItemMeta meta = item.getItemMeta();
@@ -93,6 +94,7 @@ public class SettingsGUI {
         Inventory inv = Bukkit.createInventory(new SettingsHolder(View.VISUALIZE), size, ChatColor.stripColor(title));
         int i = 0;
         for (String name : claimNames) {
+            if (i >= size - 1) break;
             List<ChunkData> chunks = chunkManager.getChunksByName(player.getUniqueId(), name);
             ItemStack item = new ItemStack(Material.SPYGLASS);
             ItemMeta meta = item.getItemMeta();
@@ -115,6 +117,7 @@ public class SettingsGUI {
         Inventory inv = Bukkit.createInventory(new SettingsHolder(View.DELETE), size, ChatColor.stripColor(title));
         int i = 0;
         for (String name : claimNames) {
+            if (i >= size - 1) break;
             List<ChunkData> chunks = chunkManager.getChunksByName(player.getUniqueId(), name);
             ItemStack item = new ItemStack(Material.BARRIER);
             ItemMeta meta = item.getItemMeta();
@@ -137,6 +140,7 @@ public class SettingsGUI {
     Inventory inv = Bukkit.createInventory(new SettingsHolder(View.LANGUAGE), size, ChatColor.stripColor(title));
         int i = 0;
         for (String loc : locales) {
+            if (i >= size - 1) break;
             ItemStack item = new ItemStack(Material.BOOK);
             ItemMeta meta = item.getItemMeta();
             meta.setDisplayName(ChatColor.YELLOW + loc);
@@ -255,6 +259,7 @@ public class SettingsGUI {
         Inventory inv = Bukkit.createInventory(new SettingsHolder(View.TRUST, claimName), size, ChatColor.stripColor(title));
         int i = 0;
         for (Player online : candidates) {
+            if (i >= size - 1) break;
             ItemStack head = new ItemStack(Material.PLAYER_HEAD);
             SkullMeta sm = (SkullMeta) head.getItemMeta();
             sm.setOwningPlayer(online);
@@ -287,6 +292,7 @@ public class SettingsGUI {
         Inventory inv = Bukkit.createInventory(new SettingsHolder(View.TRANSFER, claimName), size, ChatColor.stripColor(title));
         int i = 0;
         for (Player online : candidates) {
+            if (i >= size - 1) break;
             ItemStack head = new ItemStack(Material.PLAYER_HEAD);
             SkullMeta sm = (SkullMeta) head.getItemMeta();
             sm.setOwningPlayer(online);
