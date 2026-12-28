@@ -27,11 +27,16 @@ public class ItemClaimListener implements Listener {
         this.economyManager = economyManager;
     }
 
-    @EventHandler
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
 
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.RIGHT_CLICK_AIR) {
+            return;
+        }
+        // Skip blocks already denied by ChunkProtectionListener / WorldGuard, while still allowing RIGHT_CLICK_AIR
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) {
             return;
         }
         
@@ -49,6 +54,9 @@ public class ItemClaimListener implements Listener {
         if (configuredParam == null || event.getItem() == null || event.getItem().getType() != configuredParam) {
             return;
         }
+
+        // Prevent vanilla tool/block actions (e.g., shovel path flattening or container opening) when claiming
+        event.setCancelled(true);
 
         Chunk chunk = player.getLocation().getChunk();
 

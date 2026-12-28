@@ -206,6 +206,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ItemClaimListener.java` (lines 30–150)
 - **Issue:** `onPlayerInteract` lacks `ignoreCancelled = true` (causing duplicate messages after `ChunkProtectionListener` cancels an interact) and never calls `event.setCancelled(true)` when claiming with the tool (allowing vanilla shovel path-flattening or container opening on the same click).
 - **Task:** Add `ignoreCancelled = true` and call `event.setCancelled(true)` when the claim item handles a click.
+- **Status:** ✅ **FIXED** — Set `ItemClaimListener.onPlayerInteract` to `EventPriority.HIGHEST`, skipped `RIGHT_CLICK_BLOCK` events already denied (`useInteractedBlock() == DENY`) while keeping `RIGHT_CLICK_AIR` functional, and called `event.setCancelled(true)` so the claim tool does not trigger vanilla actions like dirt-path flattening or opening containers.
 
 ### 30. Missing `ignoreCancelled = true` Across `ChunkProtectionListener` Event Handlers
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 56–696)
