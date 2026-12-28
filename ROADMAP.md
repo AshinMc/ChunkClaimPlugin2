@@ -177,6 +177,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/listeners/AdminSettingsGUIListener.java` (line 223)
 - **Issue:** `SettingsGUI.openParticle()` uses `Material.valueOf(entry[1])` (crashing on 1.19.4 where `CHERRY_LEAVES` does not exist), and both `SettingsGUIListener` and `AdminSettingsGUIListener` validate particle clicks with raw `Particle.valueOf(name)` instead of `AdminSettingsGUI.resolveParticle(name)`, breaking `DUST` on 1.19.4–1.20.4.
 - **Task:** Use `Material.matchMaterial(entry[1])` with `OAK_LEAVES` fallback in `SettingsGUI.openParticle()`, and validate particle clicks via `AdminSettingsGUI.resolveParticle(name)`.
+- **Status:** ✅ **FIXED** — Switched `SettingsGUI.openParticle()` to `Material.matchMaterial` with `OAK_LEAVES` fallback, added `AdminSettingsGUI.isValidParticleName(...)`, wired it into `SettingsGUIListener`, `AdminSettingsGUIListener`, and `ChunkSettingsCommand`, and used `ConfigMigrator.getNonBlankString(...)`.
 
 ### 24. Fragile Display-Name Slot Scraping in `SettingsGUIListener` (`CLAIM_DETAILS` & `DELETE_CONFIRM`)
 - **Files:**

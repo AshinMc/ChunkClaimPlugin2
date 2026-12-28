@@ -219,12 +219,10 @@ public class AdminSettingsGUIListener implements Listener {
         String back = ChatColor.stripColor(messages.getFor(player.getUniqueId(), "gui-item-back"));
         if (name.equals(back)) { gui.openHome(player); return; }
 
-        try {
-            org.bukkit.Particle.valueOf(name);
+        if (AdminSettingsGUI.isValidParticleName(name)) {
             org.ashin.chunkClaimPlugin2.config.ConfigMigrator.setConfigValuePreservingComments(plugin, "visualization.particle-type", name);
             player.sendMessage(messages.getFor(player.getUniqueId(), "admin-particle-set", "particle", name));
             gui.openParticle(player);
-        } catch (IllegalArgumentException ignored) {
         }
     }
 }

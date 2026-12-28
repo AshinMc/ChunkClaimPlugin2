@@ -218,7 +218,8 @@ public class AdminSettingsGUI {
         String title = messages.getFor(player.getUniqueId(), "admin-gui-title-language");
         Inventory inv = Bukkit.createInventory(new AdminHolder(View.ADMIN_LANGUAGE), size, ChatColor.stripColor(title));
 
-        String currentLocale = plugin.getConfig().getString("locale", "en_US");
+        String currentLocale = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
+                .getNonBlankString(plugin.getConfig(), "locale", "en_US");
         int i = 0;
         for (String loc : locales) {
             Material mat = loc.equals(currentLocale) ? Material.ENCHANTED_BOOK : Material.BOOK;
@@ -242,7 +243,8 @@ public class AdminSettingsGUI {
         String title = messages.getFor(player.getUniqueId(), "admin-gui-title-particle");
         Inventory inv = Bukkit.createInventory(new AdminHolder(View.ADMIN_PARTICLE), 27, ChatColor.stripColor(title));
 
-        String current = plugin.getConfig().getString("visualization.particle-type", "FLAME");
+        String current = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
+                .getNonBlankString(plugin.getConfig(), "visualization.particle-type", "FLAME");
         String[][] particles = getAvailableParticles();
 
         int slot = 0;
@@ -280,6 +282,25 @@ public class AdminSettingsGUI {
                 {"SOUL_FIRE_FLAME", "SOUL_LANTERN"},
                 {"CHERRY_LEAVES", "CHERRY_LEAVES"},
         };
+    }
+
+    public static boolean isValidParticleName(String name) {
+        if (name == null || name.isBlank()) return false;
+        String normalized = name.trim().toUpperCase();
+        for (String[] entry : getAvailableParticles()) {
+            if (entry[0].equalsIgnoreCase(normalized)) {
+                return true;
+            }
+        }
+        if (normalized.equals("REDSTONE") || normalized.equals("DUST")) {
+            return true;
+        }
+        try {
+            Particle.valueOf(normalized);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public static Particle resolveParticle(String name) {

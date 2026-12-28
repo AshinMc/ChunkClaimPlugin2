@@ -231,7 +231,8 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
         if (args.length < 2) {
             String current = messages.getPlayerParticle(player.getUniqueId());
             if (current == null || current.isEmpty()) {
-                current = plugin.getConfig().getString("visualization.particle-type", "FLAME");
+                current = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
+                        .getNonBlankString(plugin.getConfig(), "visualization.particle-type", "FLAME");
             }
             player.sendMessage(ChatColor.YELLOW + "Current border particle: " + ChatColor.AQUA + current +
                     ChatColor.YELLOW + ". Usage: /" + label + " particle <type|reset>");
@@ -245,20 +246,12 @@ public class ChunkSettingsCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        boolean valid = false;
+        boolean valid = AdminSettingsGUI.isValidParticleName(partArg);
         for (String[] entry : AdminSettingsGUI.getAvailableParticles()) {
             if (entry[0].equalsIgnoreCase(partArg)) {
-                valid = true;
                 partArg = entry[0];
                 break;
             }
-        }
-
-        if (!valid) {
-            try {
-                org.bukkit.Particle.valueOf(partArg);
-                valid = true;
-            } catch (IllegalArgumentException ignored) {}
         }
 
         if (!valid) {

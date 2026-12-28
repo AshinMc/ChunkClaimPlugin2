@@ -158,14 +158,16 @@ public class SettingsGUI {
 
         String currentParticle = messages.getPlayerParticle(player.getUniqueId());
         if (currentParticle == null || currentParticle.isEmpty()) {
-            currentParticle = plugin.getConfig().getString("visualization.particle-type", "FLAME");
+            currentParticle = org.ashin.chunkClaimPlugin2.config.ConfigMigrator
+                    .getNonBlankString(plugin.getConfig(), "visualization.particle-type", "FLAME");
         }
 
         String[][] particles = AdminSettingsGUI.getAvailableParticles();
         int slot = 0;
         for (String[] entry : particles) {
             String particleName = entry[0];
-            Material icon = Material.valueOf(entry[1]);
+            Material icon = Material.matchMaterial(entry[1]);
+            if (icon == null) icon = Material.OAK_LEAVES; // Fallback for 1.19.4 lacking CHERRY_LEAVES
             boolean selected = particleName.equals(currentParticle);
             ItemStack item = new ItemStack(icon);
             ItemMeta meta = item.getItemMeta();

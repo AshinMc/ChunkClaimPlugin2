@@ -138,14 +138,11 @@ public class SettingsGUIListener implements Listener {
             gui.openParticle(player);
             return;
         }
-        // Validate as particle name
-        try {
-            org.bukkit.Particle.valueOf(name);
+        // Validate cross-version particle name (handles DUST/REDSTONE aliasing)
+        if (org.ashin.chunkClaimPlugin2.gui.AdminSettingsGUI.isValidParticleName(name)) {
             messages.setPlayerParticle(player.getUniqueId(), name);
             player.sendMessage(messages.getFor(player.getUniqueId(), "particle-set", "particle", name));
             gui.openParticle(player);
-        } catch (IllegalArgumentException ignored) {
-            // not a valid particle, ignore click
         }
     }
 
