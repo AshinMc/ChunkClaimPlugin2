@@ -98,6 +98,10 @@ public class ChatRenameListener implements Listener {
 
             try {
                 double price = Double.parseDouble(input);
+                if (!Double.isFinite(price)) {
+                    player.sendMessage(ChatColor.RED + "Price must be a finite number greater than zero.");
+                    return;
+                }
                 if (price <= 0.0) {
                     plugin.getServer().getScheduler().runTask(plugin, () -> {
                         chunkManager.setClaimPrice(player.getUniqueId(), claimName, null);

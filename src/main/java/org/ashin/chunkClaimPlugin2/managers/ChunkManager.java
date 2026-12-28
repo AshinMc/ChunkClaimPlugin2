@@ -486,7 +486,7 @@ public class ChunkManager {
 
     public void setClaimPrice(UUID owner, String claimName, Double price) {
         String key = trustKey(owner, claimName);
-        if (price == null || price <= 0.0) {
+        if (price == null || !Double.isFinite(price) || price <= 0.0) {
             claimPrices.remove(key);
         } else {
             claimPrices.put(key, price);
@@ -1038,7 +1038,7 @@ public class ChunkManager {
             if (priceSection != null) {
                 for (String key : priceSection.getKeys(false)) {
                     double price = priceSection.getDouble(key, 0.0);
-                    if (price > 0.0) {
+                    if (Double.isFinite(price) && price > 0.0) {
                         claimPrices.put(key, price);
                     }
                 }

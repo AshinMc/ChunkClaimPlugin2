@@ -112,8 +112,8 @@ public class ClaimTradeCommand implements CommandExecutor, TabCompleter {
 
         try {
             double price = Double.parseDouble(priceArg);
-            if (price <= 0.0) {
-                player.sendMessage(ChatColor.RED + "Price must be greater than zero, or type 'cancel' to remove the listing.");
+            if (!Double.isFinite(price) || price <= 0.0) {
+                player.sendMessage(ChatColor.RED + "Price must be a finite number greater than zero, or type 'cancel' to remove the listing.");
                 return;
             }
 

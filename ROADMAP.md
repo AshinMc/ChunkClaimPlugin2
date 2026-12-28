@@ -32,6 +32,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
   - `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java` (lines 443–450)
 - **Issue:** `Double.parseDouble("NaN")` returns `Double.NaN` (where `price <= 0.0` evaluates to `false`), and `"Infinity"` returns `Double.POSITIVE_INFINITY`. Neither validator checks `Double.isFinite(price)`, allowing players to list claims for `NaN` or `Infinity` and corrupt `chunkclaims.yml`.
 - **Task:** Validate `Double.isFinite(price) && price > 0.0` in `ClaimTradeCommand`, `ChatRenameListener`, and `ChunkManager.setClaimPrice()`.
+- **Status:** ✅ **FIXED** — Added `Double.isFinite(price)` checks in `ClaimTradeCommand.handleSell()`, `ChatRenameListener.onPlayerChat()`, `ChunkManager.setClaimPrice()`, and `ChunkManager.loadData()`.
 
 ### 5. Single-Chunk `/unclaimchunk` Leaves Orphaned Ghost Listings on `/claimtrade list`
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java` (lines 189–215)
