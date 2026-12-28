@@ -226,6 +226,7 @@ public class ChunkManager {
         chunkNames.remove(key);
         chunkPaidCosts.remove(key);
         decrementCounts(owner, chunk.getWorld().getName());
+        cleanupGroupIfEmpty(owner, claimName);
         return true;
     }
 
@@ -241,7 +242,17 @@ public class ChunkManager {
         chunkNames.remove(key);
         chunkPaidCosts.remove(key);
         decrementCounts(owner, world);
+        cleanupGroupIfEmpty(owner, claimName);
         return true;
+    }
+
+    private void cleanupGroupIfEmpty(UUID owner, String claimName) {
+        if (!hasClaimName(owner, claimName)) {
+            String tk = trustKey(owner, claimName);
+            trustedPlayers.remove(tk);
+            claimFlags.remove(tk);
+            claimPrices.remove(tk);
+        }
     }
 
     /**

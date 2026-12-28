@@ -38,6 +38,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/managers/ChunkManager.java` (lines 189–215)
 - **Issue:** Unlike `adminUnclaimChunk()`, `unclaimChunk(...)` does not check whether the removed chunk was the last remaining chunk in its claim group. Unclaiming the final chunk of a listed claim via `/unclaimchunk` (no args) leaves `claimPrices`, `trustedPlayers`, and `claimFlags` orphaned—allowing players to buy a 0-chunk ghost listing on `/claimtrade`.
 - **Task:** Clean up `trustedPlayers`, `claimFlags`, and `claimPrices` in `unclaimChunk(...)` when `remaining == 0` for that `(owner, claimName)` group.
+- **Status:** ✅ **FIXED** — Added `cleanupGroupIfEmpty(UUID, String)` in `ChunkManager` and called it from both `unclaimChunk` overloads so unclaiming the final chunk of a group removes orphaned `trustedPlayers`, `claimFlags`, and `claimPrices` listings.
 
 ### 6. Free-Claim Tier Reset Exploit via Selective Single-Chunk Unclaiming
 - **Files:**
