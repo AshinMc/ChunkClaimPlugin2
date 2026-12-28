@@ -211,6 +211,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 56–696)
 - **Issue:** Core protection handlers (`onBlockBreak`, `onBlockPlace`, `onBucketEmpty`, `onBucketFill`, `onPlayerInteract`, `onEntityDamageByEntity`, `onBlockBurn`, `onBlockIgnite`, `onBlockSpread`, `onVehicleDestroy`, `onPlayerInteractEntity`, `onArmorStandManipulate`, `onHangingBreak`, `onHangingPlace`, `onEntityChangeBlock`, `onEntityExplode`, `onBlockExplode`, `onCreatureSpawn`, and `onPvP`) omit `ignoreCancelled = true`, causing duplicate deny messages and redundant work when WorldGuard or another plugin already cancelled the event.
 - **Task:** Add `ignoreCancelled = true` to all appropriate protection event handlers.
+- **Status:** ✅ **FIXED** — Added `ignoreCancelled = true` across all 19 remaining protection handlers in `ChunkProtectionListener` so already-cancelled events from WorldGuard or other plugins do not trigger duplicate deny messages or redundant work.
 
 ### 31. Paper Separate Entity-Chunk Loading & Async `OfflinePlayer` / `Location` Access
 - **Files:**

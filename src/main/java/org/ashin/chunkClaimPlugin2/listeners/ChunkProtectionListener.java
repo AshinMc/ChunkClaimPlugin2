@@ -53,7 +53,7 @@ public class ChunkProtectionListener implements Listener {
         startMobEntryTask();
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         if (canModifyChunk(event.getPlayer(), event.getBlock().getChunk())) {
             return;
@@ -64,7 +64,7 @@ public class ChunkProtectionListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place");
     }
@@ -77,12 +77,12 @@ public class ChunkProtectionListener implements Listener {
         checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-interact");
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
         checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-place");
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
         checkModifyOrCancel(event.getPlayer(), event.getBlock().getChunk(), event, "deny-break");
     }
@@ -147,7 +147,7 @@ public class ChunkProtectionListener implements Listener {
         return false;
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.getClickedBlock() == null) {
             return;
@@ -242,7 +242,7 @@ public class ChunkProtectionListener implements Listener {
      * Hostile monsters (zombies, creepers, skeletons, etc.) are explicitly excluded so players
      * can defend friends from hostile threats.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
         if (event.getEntity() instanceof Player) return; // Handled in onPvP
         if (isHostileMob(event.getEntity())) return; // Allow defending players from monsters
@@ -292,7 +292,7 @@ public class ChunkProtectionListener implements Listener {
 
     // ── Fire spread protection (flag-gated) ──
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBurn(org.bukkit.event.block.BlockBurnEvent event) {
         Chunk chunk = event.getBlock().getChunk();
         if (chunkManager.isChunkClaimed(chunk) && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_FIRE_SPREAD)) {
@@ -300,7 +300,7 @@ public class ChunkProtectionListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockIgnite(org.bukkit.event.block.BlockIgniteEvent event) {
         Chunk chunk = event.getBlock().getChunk();
         if (!chunkManager.isChunkClaimed(chunk)) {
@@ -342,7 +342,7 @@ public class ChunkProtectionListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockSpread(org.bukkit.event.block.BlockSpreadEvent event) {
         Chunk chunk = event.getBlock().getChunk();
         if (chunkManager.isChunkClaimed(chunk) && chunkManager.isChunkFlagEnabled(chunk, ChunkManager.FLAG_FIRE_SPREAD)) {
@@ -357,7 +357,7 @@ public class ChunkProtectionListener implements Listener {
      * Prevents players from destroying vehicles (minecarts, boats) in claimed chunks.
      * This covers cases EntityDamageByEntityEvent may miss (e.g., empty minecart punch-destroy).
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onVehicleDestroy(VehicleDestroyEvent event) {
         if (!(event.getAttacker() instanceof Player player)) return;
 
@@ -524,7 +524,7 @@ public class ChunkProtectionListener implements Listener {
      * Hostile monsters and angry mobs are explicitly permitted for custom weapons and defense.
      * Villager and Wandering Trader trading is governed by the interact-villagers claim flag.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         // Don't block interaction with other players
         if (event.getRightClicked() instanceof Player) return;
@@ -562,7 +562,7 @@ public class ChunkProtectionListener implements Listener {
     /**
      * Prevents players from taking/placing items in armor stands in claimed chunks.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onArmorStandManipulate(PlayerArmorStandManipulateEvent event) {
         Chunk chunk = event.getRightClicked().getLocation().getChunk();
         if (canModifyChunk(event.getPlayer(), chunk)) return;
@@ -576,7 +576,7 @@ public class ChunkProtectionListener implements Listener {
     /**
      * Prevents players from breaking hanging entities (item frames, paintings) in claimed chunks.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHangingBreak(HangingBreakByEntityEvent event) {
         Player player = resolveAttacker(event.getRemover());
         if (player == null) return;
@@ -593,7 +593,7 @@ public class ChunkProtectionListener implements Listener {
     /**
      * Prevents players from placing hanging entities (item frames, paintings) in claimed chunks.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHangingPlace(HangingPlaceEvent event) {
         if (event.getPlayer() == null) return;
 
@@ -646,7 +646,7 @@ public class ChunkProtectionListener implements Listener {
      * Prevents mobs from changing blocks in claimed chunks when mob-griefing flag is enabled.
      * Covers: enderman pickup/place, silverfish, ravager, zombie door breaking, wither skulls.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event) {
         if (event.getEntity() instanceof Player) return;
         Chunk chunk = event.getBlock().getChunk();
@@ -701,7 +701,7 @@ public class ChunkProtectionListener implements Listener {
      * Removes claimed-chunk blocks from entity explosion damage lists when explosions flag is enabled.
      * Covers: creepers, wither, ghast fireballs, etc.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
         // Only filter if explosions flag is enabled on claimed chunks
         event.blockList().removeIf(block -> 
@@ -713,7 +713,7 @@ public class ChunkProtectionListener implements Listener {
      * Removes claimed-chunk blocks from block explosion damage lists when explosions flag is enabled.
      * Covers: TNT, respawn anchors, beds in nether, etc.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         // Only filter if explosions flag is enabled on claimed chunks
         event.blockList().removeIf(block -> 
@@ -727,7 +727,7 @@ public class ChunkProtectionListener implements Listener {
      * Prevents creature spawning in claimed chunks when mob-spawning flag is enabled.
      * Only blocks natural/spawner/chunk-gen spawns; spawn eggs and breeding still work.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         if (event.getEntity() instanceof Player) return;
         CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();
@@ -881,7 +881,7 @@ public class ChunkProtectionListener implements Listener {
      * Prevents player-vs-player combat in claimed chunks when pvp flag is enabled.
      * Checked on the victim's chunk.
      */
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPvP(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim)) return;
         Player attacker = resolveAttacker(event.getDamager());
