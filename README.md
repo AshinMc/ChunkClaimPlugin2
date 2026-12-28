@@ -17,7 +17,9 @@ A lightweight chunk protection plugin for modern Spigot and Paper servers (1.19.
 - **Action Bar Greetings:** Configurable claim entry alerts in the action bar, title bar, subtitle, or chat, plus wilderness transition notices.
 - **Admin Land Management:** Remove griefed or abandoned land with `/chunkadmin unclaim`, `/chunkadmin unclaimplayer`, or via the GUI Chunk Inspector.
 - **Multi-Language (i18n):** Per-player language settings (`/chunklang`). Supports English (`en_US`), Spanish (`es_ES`), French (`fr_FR`), German (`de_DE`), Portuguese (`pt_BR`), Russian (`ru_RU`), and Chinese (`zh_CN`).
-- **PlaceholderAPI Integration:** Full PAPI expansion for claim stats, ownership, names, and marketplace status (`%ccp_claimed_chunks%`, `%ccp_max_chunks%`, `%ccp_chunk_owner%`, `%ccp_claim_name%`, `%ccp_is_for_sale%`, `%ccp_claim_price%`).
+- **PlaceholderAPI Integration:** `O(1)`-indexed PAPI expansion for claim counts, per-world totals, limits, ownership, UUIDs, next claim cost, affordability, and marketplace status (`%ccp_chunks%`, `%ccp_<world>_totalchunks%`, `%ccp_chunks_<world>%`, `%ccp_chunkowner%`, `%ccp_chunk_owner_uuid%`, `%ccp_chunkname%`, `%ccp_remaining_claims%`, `%ccp_next_cost%`, `%ccp_next_cost_formatted%`, `%ccp_can_afford%`, `%ccp_can_claim_here%`, `%ccp_is_for_sale%`, `%ccp_claim_price%`).
+- **Wilderness Protection ("Plot Mode"):** Optional per-world restrictions outside claimed chunks (`wilderness-protection`), including break/place/interact/buckets/explosions/outward-spread controls and `ccp.wilderness.build` bypass — ideal for Creative plot servers.
+- **Native Paper 1.21.6+ Dialog UI:** Uses Minecraft's native Dialog popups (`ui.input-mode: AUTO`) for claim naming, renaming, and pricing on Paper 1.21.6+ with automatic thread-safe chat fallback on Spigot and older Paper versions, plus a pre-checked **Claim Current Chunk** button in `/chunksettings`.
 - **Protection Flags & Anti-Grief:** Per-claim toggles for Chests, Furnaces, Doors, Redstone, Villager Trading, Mob Entry Wall, Mob Griefing, PvP, Passive Mob Protection, Explosions, and Fire Spread via GUI or CLI subcommands (`/chunksettings flag`). Full support for right-click weapon systems and self-defense against aggressive mobs.
 - **Particle Border Visualizer:** Per-player custom particle effects (`FLAME`, `HEART`, `SOUL_FIRE_FLAME`, `CHERRY_LEAVES`, `SNOWFLAKE`, etc.) for visualizing boundaries.
 - **Trust & Ownership Transfer:** Trust players per claim group or transfer ownership to other players (`/chunksettings trust`, `/chunksettings transfer`).
@@ -49,8 +51,8 @@ A lightweight chunk protection plugin for modern Spigot and Paper servers (1.19.
 | `/chunktp <name>` | `ccp.teleport` | Safely teleport to a claim group by name |
 | `/chunkadmin` | `chunkclaim.admin` | Open admin GUI control panel |
 | `/chunkadmin reload` | `chunkclaim.admin` | Reload `config.yml`, localization files, caches, and economy engine |
-| `/chunkadmin unclaim` | `chunkclaim.admin` | Forcefully unclaim the chunk you are standing in |
-| `/chunkadmin unclaimplayer <player> [name\|--all]` | `chunkclaim.admin` | Forcefully unclaim a player's claim group or all chunks |
+| `/chunkadmin unclaim` | `chunkclaim.admin` / `ccp.admin.unclaim` | Forcefully unclaims the chunk you are standing in |
+| `/chunkadmin unclaimplayer <player> [name\|--all]` | `chunkclaim.admin` / `ccp.admin.unclaim` | Forcefully unclaims a player's claim group or all chunks |
 | `/chunkadmin setlimit <player> <amount>` | `chunkclaim.admin` | Set custom claim limit for a player |
 | `/chunkadmin removelimit <player>` | `chunkclaim.admin` | Reset player claim limit to default |
 | `/chunkadmin resetflag <flag> [action]` | `chunkclaim.admin` | Purge or override a claim flag across all server claims |

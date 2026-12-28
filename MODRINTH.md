@@ -43,8 +43,8 @@ Designed from the ground up for survival servers, CCP replaces complex wand sele
 |---|---|---|
 | `/chunkadmin` | `chunkclaim.admin` | Opens administrator management dashboard |
 | `/chunkadmin reload` | `chunkclaim.admin` | Reloads `config.yml`, locale files, cached settings, and economy engine |
-| `/chunkadmin unclaim` | `chunkclaim.admin` | Forcefully unclaims the chunk you are standing in |
-| `/chunkadmin unclaimplayer <player> [name\|--all]` | `chunkclaim.admin` | Forcefully unclaims specific or all claims of a player |
+| `/chunkadmin unclaim` | `chunkclaim.admin` / `ccp.admin.unclaim` | Forcefully unclaims the chunk you are standing in |
+| `/chunkadmin unclaimplayer <player> [name\|--all]` | `chunkclaim.admin` / `ccp.admin.unclaim` | Forcefully unclaims specific or all claims of a player |
 | `/chunkadmin setlimit <player> <amount>` | `chunkclaim.admin` | Sets a custom claim limit override for a player (0 = unlimited) |
 | `/chunkadmin removelimit <player>` | `chunkclaim.admin` | Restores a player's claim limit back to server default |
 | `/chunkadmin resetflag <flag> [action]` | `chunkclaim.admin` | Purges or overrides a claim flag across all server claims |
@@ -81,6 +81,12 @@ Flags can be toggled per claim group in `/chunksettings` or via CLI commands:
 | `interact-redstone` | Restricts levers, buttons, repeaters, and comparators | Enabled |
 | `interact-villagers` | Restricts trading with villagers and wandering traders to prevent trade lockout | Enabled |
 
+### Wilderness Protection ("Plot Mode")
+Optionally disable building, breaking, buckets, explosions, and outward spread **outside** of claimed chunks on a per-world basis (`wilderness-protection` in `config.yml`). Players can still claim plots freely with `/claimchunk`, while staff/builders use `ccp.wilderness.build`.
+
+### Native Paper 1.21.6+ Dialog UI
+With `ui.input-mode: AUTO`, claim naming, renaming, and pricing use native Minecraft Dialog popups on **Paper 1.21.6+** and automatically fall back to thread-safe chat prompts on Spigot and Paper 1.19.4–1.21.5. The `/chunksettings` menu also includes a **Claim Current Chunk** button that checks limits, disabled worlds, WorldGuard, and affordability before prompting for a name.
+
 ### Custom Menu Ready (DeluxeMenus / ChestCommands)
 Every setting in `/chunksettings` features dedicated CLI subcommands (`flag`, `trust`, `untrust`, `particle`, `rename`, `transfer`, `unclaim`) with full tab-completion. Server owners can bind buttons in DeluxeMenus or custom GUI plugins directly to CCP subcommands.
 
@@ -99,7 +105,7 @@ Players can independently configure their display language using `/chunklang set
 * **Server Compatibility:** Paper, Purpur, and Spigot (Minecraft 1.19.4, 1.20.x, 1.21.x, and 26.x).
 * **Java Runtime:** Java 17 or higher (Java 21 fully supported).
 * **World Controls & WorldGuard:** Native `disabled-worlds` blacklist plus WorldGuard region overlap protection (`Flags.BUILD` & `__global__`-safe).
-* **PlaceholderAPI:** Full expansion for player claim statistics, limits, group names, and marketplace pricing (`%ccp_claimed_chunks%`, `%ccp_max_chunks%`, `%ccp_claim_name%`, `%ccp_is_for_sale%`, `%ccp_claim_price%`).
+* **PlaceholderAPI:** `O(1)`-indexed expansion for player/world claim statistics, limits, ownership, UUIDs, next claim cost, affordability, and marketplace pricing (`%ccp_chunks%`, `%ccp_<world>_totalchunks%`, `%ccp_chunks_<world>%`, `%ccp_chunkowner%`, `%ccp_chunk_owner_uuid%`, `%ccp_chunkname%`, `%ccp_next_cost%`, `%ccp_can_afford%`, `%ccp_can_claim_here%`, `%ccp_is_for_sale%`, `%ccp_claim_price%`).
 * **Developer API:** Programmatic singleton `ChunkClaimAPI` with cancellable Bukkit events (`ChunkClaimEvent`, `ChunkUnclaimEvent`, `ChunkRenameEvent`, `ChunkTransferEvent`).
 
 ---

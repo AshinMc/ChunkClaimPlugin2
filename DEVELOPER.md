@@ -96,11 +96,11 @@ ChunkClaimAPI api = ChunkClaimAPI.getInstance();
 
 // 1. Force unclaim a single chunk (regardless of owner)
 ChunkManager.AdminUnclaimResult result = api.adminUnclaimChunk(chunk);
-if (result != null) {
-    UUID previousOwner = result.getOwner();
-    String groupName = result.getClaimName();
-    int remainingInGroup = result.getRemainingChunks();
-    boolean wasGroupDeleted = result.isGroupDeleted();
+if (result != null && result.success) {
+    UUID previousOwner = result.owner;
+    String groupName = result.claimName;
+    int remainingInGroup = result.remainingInGroup;
+    boolean wasGroupDeleted = (remainingInGroup == 0);
 }
 
 // 2. Force unclaim an entire claim group by owner and name
@@ -127,36 +127,69 @@ Double price = api.getClaimPrice(ownerUUID, "MarketDistrict");
 
 ---
 
-## 4. Interacting with `EconomyManager`
+## 4. Interacting with `EconomyManager`, `ChunkManager` & `TextInputService`
 
-ChunkClaimPlugin2 abstracts economy transactions through its `EconomyManager`. Whether the server is using Vault (with standard digital currency or gold banks like Gringotts) or native physical items (`GOLD_INGOT`), you can interact with the active economy seamlessly:
+ChunkClaimPlugin2 abstracts economy transactions through `EconomyManager` and `EconomyProvider`. Whether the server is using Vault (with standard digital currency or gold banks like Gringotts) or native physical items (`GOLD_INGOT`), you can interact with the active economy seamlessly:
 
 ```java
 import org.ashin.chunkClaimPlugin2.ChunkClaimPlugin2;
 import org.ashin.chunkClaimPlugin2.economy.EconomyManager;
-import org.ashin.chunkClaimPlugin2.economy.EconomyMode;
+import org.ashin.chunkClaimPlugin2.economy.EconomyProvider;
+import org.ashin.chunkClaimPlugin2.managers.ChunkManager;
 
+ChunkManager cm = ChunkClaimPlugin2.getInstance().getChunkManager();
 EconomyManager eco = ChunkClaimPlugin2.getInstance().getEconomyManager();
 
-// Check if an economy is active
-if (eco.isActive()) {
-    EconomyMode mode = eco.getMode(); // AUTO, VAULT, ITEM, or NONE
+// Check if an economy provider is active
+if (eco.isEconomyEnabled()) {
+    EconomyProvider provider = eco.getProvider();
+    String providerName = provider.getName(); // e.g., "Vault (Essentials Economy)" or "Physical Item (GOLD_INGOT)"
 
-    // Check player balance
-    double balance = eco.getBalance(player);
+    // Compute next claim cost (factoring owned paid chunks to prevent free-tier resets)
+    int owned = cm.getPlayerChunkCount(player.getUniqueId());
+    int paidOwned = cm.getPlayerPaidChunkCount(player.getUniqueId());
+    double cost = eco.getClaimCost(owned, paidOwned);
 
     // Verify funds and withdraw
-    double cost = eco.calculateClaimCost(existingPlayerChunkCount);
-    if (eco.has(player, cost)) {
-        eco.withdraw(player, cost);
+    if (provider.has(player, cost)) {
+        boolean paid = provider.withdraw(player, cost);
     }
 
-    // Format amount into human-readable text (e.g., "15 Gold Ingot(s)" or "$150.00")
-    String display = eco.formatAmount(cost);
+    // Format amount into human-readable text (e.g., "10 Gold" or "$10.00")
+    String display = provider.format(cost);
 
-    // Deposit to an online or offline player (automatically queues or handles offline Vault accounts)
-    eco.deposit(sellerOfflinePlayer, salePrice);
+    // Deposit to an online or offline player (ITEM mode queues offline/overflow payouts in pending_economy.yml)
+    provider.deposit(sellerOfflinePlayer, salePrice);
 }
+```
+
+### New v0.9.0 `ChunkManager` & `TextInputService` Helpers
+```java
+ChunkManager cm = ChunkClaimPlugin2.getInstance().getChunkManager();
+
+// O(1) concurrent counters and async-safe owner name cache
+int worldTotal = cm.getWorldClaimCount("world");
+int playerWorldTotal = cm.getPlayerWorldChunkCount(playerUUID, "world_nether");
+int paidChunks = cm.getPlayerPaidChunkCount(playerUUID);
+String cachedName = cm.getCachedOwnerName(ownerUUID); // null if not cached
+
+// Canonical claim name casing & collision-safe transfer
+String canonical = cm.resolveCanonicalClaimName(playerUUID, "base");
+ChunkManager.TransferResult tr = cm.transferClaimWithResult(oldOwner, newOwner, canonical);
+int moved = tr.chunksTransferred();
+String finalName = tr.finalClaimName(); // auto-suffixed (e.g. Base_2) if newOwner already owned "Base"
+
+// Wilderness Protection ("Plot Mode") query
+boolean restricted = cm.isWildernessProtected(world, "block-place");
+
+// Paper 1.21.6+ Dialog UI with seamless thread-safe chat fallback
+var input = ChunkClaimPlugin2.getInstance().getTextInputService();
+boolean dialogOpened = input.promptText(
+        plugin, player,
+        "Claim Name", "Enter a name:", "Name", "Claim_1", ChunkManager.MAX_CLAIM_NAME_LENGTH,
+        "Confirm", "Cancel",
+        value -> player.sendMessage("Submitted: " + value)
+);
 ```
 
 ---

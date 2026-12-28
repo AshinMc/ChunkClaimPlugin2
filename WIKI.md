@@ -18,13 +18,15 @@ Welcome to the official documentation for **ChunkClaimPlugin2**. This guide cove
    - [CLI Subcommands for `/chunksettings`](#cli-subcommands-for-chunksettings)
    - [DeluxeMenus & Custom GUI Example Configuration](#deluxemenus--custom-gui-example-configuration)
 5. [Greeting Display & Action Bar System](#-greeting-display--action-bar-system)
-6. [Admin Land Management & Force Unclaims](#-admin-land-management--force-unclaims)
-7. [Claim Flags & Protection Reference](#-claim-flags--protection-reference)
-8. [Permissions Reference](#-permissions-reference)
-9. [PlaceholderAPI Reference](#-placeholderapi-reference)
-10. [Localization & Multi-Language (`lang/`)](#-localization--multi-language-lang)
-11. [Data Migration & Upgrading from Previous Versions](#-data-migration--upgrading-from-previous-versions)
-12. [Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
+6. [Wilderness Protection & Creative Plot Mode](#-wilderness-protection--creative-plot-mode)
+7. [Native Paper 1.21.6+ Dialog UI & GUI Claiming](#-native-paper-1216-dialog-ui--gui-claiming)
+8. [Admin Land Management & Force Unclaims](#-admin-land-management--force-unclaims)
+9. [Claim Flags & Protection Reference](#-claim-flags--protection-reference)
+10. [Permissions Reference](#-permissions-reference)
+11. [PlaceholderAPI Reference](#-placeholderapi-reference)
+12. [Localization & Multi-Language (`lang/`)](#-localization--multi-language-lang)
+13. [Data Migration & Upgrading from Previous Versions](#-data-migration--upgrading-from-previous-versions)
+14. [Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
     - [Claiming & Territory Management](#-claiming--territory-management-faq)
     - [Protection, Mobs & Combat Systems](#-protection-mobs--combat-systems-faq)
     - [Villagers & Trading Halls](#-villagers--trading-halls-faq)
@@ -40,25 +42,25 @@ Welcome to the official documentation for **ChunkClaimPlugin2**. This guide cove
 2. (Optional) Install [Vault](https://www.spigotmc.org/resources/vault.34315/) or [VaultUnlocked](https://www.spigotmc.org/resources/vaultunlocked.108422/) if using a digital currency plugin (EssentialsX, CMI, TheNewEconomy, Gringotts).
 3. (Optional) Install [WorldGuard](https://enginehub.org/worldguard/) to prevent players from claiming land inside existing WorldGuard regions.
 4. (Optional) Install [PlaceholderAPI](https://mcbops.com/placeholderapi) to display claim stats in scoreboards, tablists, chat, or holograms.
-5. Restart your server. The plugin will generate default configuration and language files under `plugins/ChunkClaimPlugin2/`.
+5. Restart your server. The plugin will generate default configuration and language files under `plugins/CCP/`.
 
 ---
 
 ## ⚙️ Configuration Reference (`config.yml`)
 
-The primary configuration file is located at `plugins/ChunkClaimPlugin2/config.yml`.
+The primary configuration file is located at `plugins/CCP/config.yml`.
 
 ```yaml
 # ==============================================================================
 #                      CHUNKCLAIMPLUGIN2 CONFIGURATION
 # ==============================================================================
 # Specification version - do not modify
-config-version: 2
+config-version: 3
 
 # ==============================================================================
 #  1. GENERAL & CLAIMING RULES
 # ==============================================================================
-# Server default language (matches plugins/ChunkClaimPlugin2/lang/messages_<locale>.yml)
+# Server default language (matches plugins/CCP/lang/messages_<locale>.yml)
 # Available: en_US, es_ES, fr_FR, de_DE, pt_BR, ru_RU, zh_CN
 locale: en_US
 
@@ -69,11 +71,31 @@ max-claims-per-player: 10
 # Item used to claim chunks on right-click ("NONE" to disable)
 claim-item: "WOODEN_SHOVEL"
 
+# Text input mode for claim naming, renaming, and marketplace pricing prompts:
+# - AUTO : Uses native Minecraft Dialog UI on Paper 1.21.6+, otherwise falls back to chat prompts
+# - CHAT : Always uses chat prompts
+ui:
+  input-mode: AUTO
+
 # Worlds where claiming and expanding chunks is disabled
 disabled-worlds: []
 # Example:
 # - "world_the_end"
 # - "minigames"
+
+# Restrict building and griefing OUTSIDE of claimed chunks ("Plot Mode" for Creative/plot servers)
+wilderness-protection:
+  enabled: false
+  # Worlds where wilderness restrictions apply ([] = all worlds when enabled: true)
+  worlds: []
+  # Example:
+  # - "creative"
+  block-break: true
+  block-place: true
+  block-interact: false
+  block-buckets: true
+  block-explosions: true
+  block-outward-spread: true
 
 
 # ==============================================================================
@@ -127,7 +149,7 @@ claim-flags:
   # --- Visitor Block & Container Interactions ---
   interact-chest: true      # Lock chests, barrels, and shulker boxes to trusted players
   interact-furnace: true    # Lock furnaces, blast furnaces, and smokers
-  interact-stonecutter: true# Lock workbenches, anvils, and utility blocks
+  interact-stonecutter: true # Lock workbenches, anvils, and utility blocks
   interact-door: true       # Lock wooden/iron doors, trapdoors, and fence gates
   interact-redstone: true   # Lock buttons, levers, repeaters, and comparators
   interact-villagers: true  # Lock villager and wandering trader trading to trusted players
@@ -296,7 +318,8 @@ economy:
   mode: ITEM
   item:
     material: "GOLD_INGOT"
-    display-name: "Gold"
+    singular-name: "Gold"
+    plural-name: "Gold"
     convert-blocks: true
   free-claims: 2
   cost-per-chunk: 5.0              # 5 Gold Ingots
@@ -310,26 +333,26 @@ economy:
 CCP features a dedicated Player-to-Player (P2P) real estate market where players can buy and sell established claims and bases directly to one another.
 
 ```
-/claimtrade <buy|sell|cancel|list>  (Alias: /chunktrade)
+/claimtrade <buy|sell|cancel|list|claim|help>  (Alias: /chunktrade)
 ```
 
 | Command | Description | Example |
 |---|---|---|
-| `/claimtrade sell <claim> <price>` | List an owned claim group for sale to other players | `/claimtrade sell Castle 500` |
+| `/claimtrade sell <claim> <price>` | List an owned claim group for sale to other players (finite prices > 0) | `/claimtrade sell Castle 500` |
 | `/claimtrade cancel <claim>` | Remove your claim group from the market | `/claimtrade cancel Castle` |
-| `/claimtrade buy [claim]` | Purchase a listed claim (either standing inside it or by name) | `/claimtrade buy Castle` |
+| `/claimtrade buy [<seller> <claim>\|<seller>:<claim>\|<claim>]` | Purchase a listed claim (standing inside it, by name, or disambiguated by seller) | `/claimtrade buy Alex Castle` |
 | `/claimtrade list` | View all player claims currently listed for sale across the server | `/claimtrade list` |
+| `/claimtrade claim` | Collect pending item/economy payouts once inventory space is available | `/claimtrade claim` |
 
 #### How Transactions Work:
-1. **Listing:** When a seller runs `/claimtrade sell <claim> <price>`, the claim status updates to "For Sale". Visitors walking into the claim receive an action bar alert:  
-   `Castle | Owner: Alex | For Sale: 500 Gold (/claimtrade buy Castle)`
-2. **Purchasing:** A buyer runs `/claimtrade buy Castle`. The plugin validates:
+1. **Listing:** When a seller runs `/claimtrade sell <claim> <price>`, the claim status updates to "For Sale" (`NaN`/`Infinity` and non-positive prices are rejected). Visitors walking into the claim receive an action bar alert:  
+   `Castle | Owner: Alex | For Sale: 500 Gold (/claimtrade buy)`
+2. **Purchasing & Disambiguation:** A buyer runs `/claimtrade buy Castle` (or `/claimtrade buy Alex Castle` / `/claimtrade buy Alex:Castle` if multiple sellers share a claim name). The plugin validates:
    - Buyer has sufficient funds.
    - Buyer has enough available chunk quota to accommodate all chunks in the group.
-3. **Atomic Handover:** Money is withdrawn from the buyer and deposited to the seller. Ownership of all chunks in the group is transferred to the buyer.
-4. **Offline Sales Support:** If the seller is offline when their claim is bought:
-   - In `mode: VAULT`, the offline deposit is executed directly.
-   - In `mode: ITEM`, the payment is securely stored in `pending_economy.yml` and automatically delivered into the seller's inventory the moment they log in.
+3. **Transfer-Before-Payment & Collision Safety:** Funds are withdrawn from the buyer, ownership is transferred first, and the seller is paid **only** if the transfer succeeds (if a plugin cancels `ChunkTransferEvent`, the buyer is refunded automatically). If the buyer already owns a claim with the same name, the purchased claim is auto-renamed (e.g. `Castle_2`) so it never merges or overwrites existing flags.
+4. **Offline & Overflow Sales Support:** If the seller is offline (or a player's inventory is full in `mode: ITEM`), earnings are stored safely in `pending_economy.yml` and delivered on login or via `/claimtrade claim`.
+5. **Anti-Arbitrage Protection:** Traded/transferred claims carry zero server unclaim refund value (`paid-cost: 0.0`), preventing players from buying cheap player claims and immediately unclaiming them for server treasury profit.
 
 ---
 
@@ -393,9 +416,20 @@ items:
     left_click_commands:
       - '[player] chunksettings flag %ccp_claim_name% mob-griefing toggle'
 
+  'claim_here_button':
+    material: EMERALD_BLOCK
+    slot: 15
+    display_name: '&a&lClaim Current Chunk'
+    lore:
+      - '&7Next Chunk Cost: &e%ccp_next_cost_formatted%'
+      - '&7Can Afford: &f%ccp_can_afford%'
+      - '&7Can Claim Here: &f%ccp_can_claim_here%'
+    left_click_commands:
+      - '[player] claimchunk'
+
   'particle_flame':
     material: BLAZE_POWDER
-    slot: 15
+    slot: 17
     display_name: '&6&lFlame Border'
     lore:
       - '&7Set your claim border particle to Flame.'
@@ -430,9 +464,65 @@ Admins can cycle the greeting display mode directly inside the `/chunkadmin` GUI
 
 ---
 
+## 🏗️ Wilderness Protection & Creative Plot Mode
+
+**Wilderness Protection ("Plot Mode")** lets you block building, breaking, buckets, explosions, and outward claim spread **outside** of claimed chunks—ideal for Creative plot servers where players should only build inside their own plots without needing a conflicting WorldGuard `__global__` build-deny region.
+
+> [!TIP]
+> Unlike WorldGuard `__global__` regions, `wilderness-protection` **never blocks `/claimchunk`**. Players can walk into open wilderness, claim a plot, and immediately build inside it.
+
+### Configuration Options
+| Key | Default | Description |
+|---|---|---|
+| `wilderness-protection.enabled` | `false` | Master toggle for wilderness restrictions |
+| `wilderness-protection.worlds` | `[]` | Worlds where restrictions apply (`[]` = all worlds when enabled) |
+| `wilderness-protection.block-break` | `true` | Blocks breaking blocks in wilderness |
+| `wilderness-protection.block-place` | `true` | Blocks placing blocks, vehicles, hanging entities, and signs |
+| `wilderness-protection.block-interact` | `false` | Optionally blocks doors, containers, redstone, and tools in wilderness |
+| `wilderness-protection.block-buckets` | `true` | Blocks emptying/filling water and lava buckets in wilderness |
+| `wilderness-protection.block-explosions` | `true` | Protects wilderness roads/terrain from TNT, Creeper, and Wither explosions |
+| `wilderness-protection.block-outward-spread` | `true` | Prevents pistons, water/lava, sponges, dispensers, and trees inside claims from spilling out into wilderness |
+
+### Creative Plot Server Preset
+```yaml
+wilderness-protection:
+  enabled: true
+  worlds:
+    - "creative"
+  block-break: true
+  block-place: true
+  block-interact: false
+  block-buckets: true
+  block-explosions: true
+  block-outward-spread: true
+```
+
+### Permissions & Staff Bypass
+- Grant `ccp.wilderness.build` (`default: op`) to builders/staff who need to edit wilderness roads or spawn without granting full claim-bypass access.
+- With LuckPerms, you can also enable `wilderness-protection.enabled: true` with `worlds: []` and grant/revoke `ccp.wilderness.build` per-rank or per-world.
+- Players receive distinct localized messages (`deny-wilderness-break`, `deny-wilderness-place`, `deny-wilderness-interact`) reminding them to claim a chunk with `/claimchunk` first.
+
+---
+
+## 🪟 Native Paper 1.21.6+ Dialog UI & GUI Claiming
+
+On **Paper 1.21.6+**, CCP can display native Minecraft **Dialog popups** (with a text input box and Confirm/Cancel buttons) for claiming, renaming, and setting claim sale prices.
+
+```yaml
+ui:
+  # AUTO : Uses native Minecraft Dialog UI on Paper 1.21.6+, otherwise falls back to chat prompts
+  # CHAT : Always uses thread-safe chat prompts
+  input-mode: AUTO
+```
+
+- **Zero-dependency compatibility:** On Spigot and Paper 1.19.4–1.21.5, `AUTO` automatically falls back to thread-safe chat prompts with a 60-second timeout.
+- **Pre-Checked Claim Current Chunk Button:** Inside `/chunksettings`, the **Claim Current Chunk** emerald block button (slot 12) shows the player's next chunk cost in its lore and verifies **claimed status, disabled worlds, claim limit, WorldGuard, and affordability** *before* opening the naming dialog/prompt so players never waste time typing a name they cannot afford.
+
+---
+
 ## 👑 Admin Land Management & Force Unclaims
 
-Server operators and staff with the `chunkclaim.admin` permission have full control over claims:
+Server operators and staff with `chunkclaim.admin` (or `ccp.admin.unclaim` specifically for the unclaim subcommands) have full control over claims:
 
 ### 1. In-Game Commands
 - **`/chunkadmin reload`**  
@@ -541,7 +631,7 @@ When PlaceholderAPI is installed, you can use these identifiers across TAB, Scor
 
 ## 🌐 Localization & Multi-Language (`lang/`)
 
-Plugin messages are stored in `plugins/ChunkClaimPlugin2/lang/`. Each player can independently select their preferred language using `/chunklang set <locale>`:
+Plugin messages are stored in `plugins/CCP/lang/`. Each player can independently select their preferred language using `/chunklang set <locale>`:
 
 - `en_US` — English (US)
 - `es_ES` — Spanish (Spain)
@@ -624,7 +714,10 @@ Plugin messages are stored in `plugins/ChunkClaimPlugin2/lang/`. Each player can
 > Yes! CCP calculates claim costs dynamically based strictly on the player's **current active chunk count**. When land is unclaimed, their next chunk purchase immediately drops back down to the lower tier, and they receive the configured unclaim refund percentage.
 
 #### Q: What happens if a player sells a claim on `/claimtrade` while offline?
-> CCP automatically queues offline marketplace sales in `plugins/ChunkClaimPlugin2/data/pending_economy.yml`. As soon as the seller logs in, their earnings are credited to their balance or delivered directly to their inventory.
+> CCP automatically queues offline marketplace sales (and full-inventory change/refunds in `mode: ITEM`) in `plugins/CCP/pending_economy.yml`. As soon as the seller logs in—or runs `/claimtrade claim`—their earnings are credited to their balance or delivered directly to their inventory.
+
+#### Q: Can I check if a player can afford their next chunk before opening a custom menu or dialog?
+> Yes! Use `%ccp_next_cost%` (raw number), `%ccp_next_cost_formatted%` (`Free`, `$10.00`, `10 Gold`), `%ccp_can_afford%` (`true`/`false`), and `%ccp_can_claim_here%` (`true`/`false`) in DeluxeMenus, CommandPanels, or Skript. The built-in **Claim Current Chunk** button in `/chunksettings` performs these checks automatically before prompting for a name.
 
 ---
 
@@ -651,7 +744,13 @@ Plugin messages are stored in `plugins/ChunkClaimPlugin2/lang/`. Each player can
 > CCP v0.9.0 includes an automatic `ConfigMigrator` (v3). On startup, it creates a safety backup (`config.yml.old`), writes the clean new template, migrates legacy flags (`pvp` → `block-pvp`) and malformed flag strings, and transfers all customized limits, economy settings, wilderness rules, and flags while preserving YAML comments and section banners.
 
 #### Q: Where is territory data stored?
-> All claims, trusted players, flags, and custom player limits are saved in `plugins/ChunkClaimPlugin2/data/chunkclaims.yml`. This file is saved asynchronously and during server shutdowns.
+> All claims, trusted players, flags, marketplace prices, and custom player limits are saved in `plugins/CCP/chunkclaims.yml`. This file is written asynchronously via atomic temp-file replacement (`chunkclaims.yml.tmp`) and flushed synchronously during server shutdowns.
+
+#### Q: How do I disable building outside of claims (for a Creative plot server)?
+> Enable `wilderness-protection.enabled: true` in `config.yml` and list your plot worlds under `wilderness-protection.worlds` (or leave `[]` for all worlds). Players will still be able to run `/claimchunk` and build inside their own plots, while wilderness roads stay protected. Grant `ccp.wilderness.build` to staff/builders who need to build outside claims.
+
+#### Q: Do native Minecraft Dialog popups work on Spigot or older Paper versions?
+> Native Dialog popups require **Paper 1.21.6+**. With `ui.input-mode: AUTO` (default), CCP automatically uses native Dialogs on Paper 1.21.6+ and seamlessly falls back to thread-safe chat prompts on Spigot and Paper 1.19.4–1.21.5.
 
 #### Q: How do players change their personal display language?
 > Players can run `/chunklang set <locale>` (e.g. `en_US`, `es_ES`, `fr_FR`, `de_DE`, `pt_BR`, `ru_RU`, `zh_CN`). Their preference is saved and persists across server restarts.
