@@ -70,6 +70,14 @@ public class ChunkProtectionListener implements Listener {
     }
 
     /**
+     * Prevents untrusted visitors from stealing books from lecterns even if interact-stonecutter is disabled.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTakeLecternBook(org.bukkit.event.player.PlayerTakeLecternBookEvent event) {
+        checkModifyOrCancel(event.getPlayer(), event.getLectern().getChunk(), event, "deny-interact");
+    }
+
+    /**
      * Prevents untrusted visitors from editing text on existing or newly placed signs and hanging signs (1.20+).
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

@@ -87,6 +87,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 216–218)
 - **Issue:** `PlayerTakeLecternBookEvent` is not registered. Any visitor who can open a lectern (e.g., if `interact-stonecutter` is disabled) can click **"Take Book"** to steal the book.
 - **Task:** Register `PlayerTakeLecternBookEvent` and cancel if `!canModifyChunk(event.getPlayer(), event.getLectern().getChunk())`.
+- **Status:** ✅ **FIXED** — Registered `onTakeLecternBook(PlayerTakeLecternBookEvent)` in `ChunkProtectionListener` enforcing `canModifyChunk`.
 
 ### 12. Right-Click Tool & Block Modification Gaps in `onPlayerInteract`
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 176–235)
