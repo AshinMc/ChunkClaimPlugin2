@@ -207,7 +207,27 @@ public class ChunkProtectionListener implements Listener {
 
         Chunk chunk = event.getClickedBlock().getChunk();
         String name = event.getClickedBlock().getType().name();
-        boolean isPhysical = event.getAction() == org.bukkit.event.block.Action.PHYSICAL;
+        org.bukkit.event.block.Action action = event.getAction();
+        boolean isPhysical = action == org.bukkit.event.block.Action.PHYSICAL;
+
+        // Unconditionally block left-click dragon egg teleport and right-click block-modifying tools/states
+        if (action == org.bukkit.event.block.Action.LEFT_CLICK_BLOCK && name.equals("DRAGON_EGG")) {
+            event.setCancelled(true);
+            if (messages.isMessageEnabled("deny-break")) {
+                event.getPlayer().sendMessage(messages.getFor(event.getPlayer().getUniqueId(), "deny-break"));
+            }
+            return;
+        }
+        if (action == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) {
+            String itemName = event.getItem() != null ? event.getItem().getType().name() : "";
+            if (isUnconditionalInteractBlocked(name, itemName)) {
+                event.setCancelled(true);
+                if (messages.isMessageEnabled("deny-interact")) {
+                    event.getPlayer().sendMessage(messages.getFor(event.getPlayer().getUniqueId(), "deny-interact"));
+                }
+                return;
+            }
+        }
 
         boolean blockIt = false;
         if (isPhysical) {
@@ -229,6 +249,50 @@ public class ChunkProtectionListener implements Listener {
                 event.getPlayer().sendMessage(messages.getFor(event.getPlayer().getUniqueId(), "deny-interact"));
             }
         }
+    }
+
+    private boolean isUnconditionalInteractBlocked(String blockName, String itemName) {
+        if (blockName.equals("REDSTONE_WIRE") || blockName.equals("CANDLE") || blockName.endsWith("_CANDLE")
+                || blockName.endsWith("_BED")) {
+            return true;
+        }
+        if (itemName.isEmpty()) return false;
+
+        boolean isAxe = itemName.endsWith("_AXE");
+        if (isAxe && (blockName.endsWith("_LOG") || blockName.endsWith("_WOOD")
+                || blockName.endsWith("_STEM") || blockName.endsWith("_HYPHAE")
+                || blockName.equals("BAMBOO_BLOCK") || blockName.contains("COPPER"))) {
+            return true;
+        }
+        boolean isShovel = itemName.endsWith("_SHOVEL");
+        if (isShovel && (blockName.equals("GRASS_BLOCK") || blockName.equals("DIRT")
+                || blockName.equals("COARSE_DIRT") || blockName.equals("ROOTED_DIRT")
+                || blockName.equals("PODZOL") || blockName.equals("MYCELIUM")
+                || blockName.equals("CAMPFIRE") || blockName.equals("SOUL_CAMPFIRE"))) {
+            return true;
+        }
+        boolean isHoe = itemName.endsWith("_HOE");
+        if (isHoe && (blockName.equals("GRASS_BLOCK") || blockName.equals("DIRT")
+                || blockName.equals("COARSE_DIRT") || blockName.equals("ROOTED_DIRT")
+                || blockName.equals("DIRT_PATH"))) {
+            return true;
+        }
+        if (itemName.equals("HONEYCOMB") && (blockName.contains("COPPER") || blockName.endsWith("_SIGN") || blockName.endsWith("_HANGING_SIGN"))) {
+            return true;
+        }
+        if ((itemName.equals("SHEARS") || itemName.equals("GLASS_BOTTLE"))
+                && (blockName.equals("BEEHIVE") || blockName.equals("BEE_NEST") || blockName.equals("PUMPKIN"))) {
+            return true;
+        }
+        if ((itemName.equals("FLINT_AND_STEEL") || itemName.equals("FIRE_CHARGE"))
+                && (blockName.equals("TNT") || blockName.equals("CAMPFIRE") || blockName.equals("SOUL_CAMPFIRE")
+                || blockName.equals("CANDLE") || blockName.endsWith("_CANDLE"))) {
+            return true;
+        }
+        if (itemName.equals("BONE_MEAL") || itemName.equals("GLOW_INK_SAC") || itemName.equals("INK_SAC") || itemName.endsWith("_DYE")) {
+            return true;
+        }
+        return false;
     }
 
     private boolean isVehicleItem(String itemName) {

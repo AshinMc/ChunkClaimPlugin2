@@ -93,6 +93,7 @@ This document lists the **41 open bugs, security/grief bypasses, economy loophol
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java` (lines 176–235)
 - **Issue:** Untrusted visitors can right-click inside claims to strip logs/copper/bamboo with axes, wax copper with honeycomb, till farmland/create dirt paths with hoes/shovels, harvest `BEEHIVE`/`BEE_NEST` with shears/bottles, toggle `REDSTONE_WIRE` dot/cross state, extinguish candles/campfires, set respawn in `_BED`s, or left-click `DRAGON_EGG`s when `interact-chest` is off.
 - **Task:** Block untrusted block-modifying tool interactions, bed respawn/detonation, beehive harvesting, redstone wire toggling, and `DRAGON_EGG` punching inside claimed chunks.
+- **Status:** ✅ **FIXED** — Added `isUnconditionalInteractBlocked(blockName, itemName)` and `LEFT_CLICK_BLOCK` `DRAGON_EGG` protection inside `ChunkProtectionListener.onPlayerInteract` covering axes, shovels, hoes, honeycomb, shears/bottles on beehives/pumpkins, flint & steel/fire charges, dyes/ink sacs/bone meal, redstone wire, candles, and beds.
 
 ### 13. Missing `PlayerBucketEntityEvent`, `PlayerShearEntityEvent` & `PlayerInteractAtEntityEvent`
 - **File:** `src/main/java/org/ashin/chunkClaimPlugin2/listeners/ChunkProtectionListener.java`
